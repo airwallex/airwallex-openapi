@@ -237,9 +237,6 @@ tags:
   - name: Issuing > Transactions
     description: You can view [transactions](/docs/issuing/transactions/retrieve-card-transactions) processed against individual cards or for all cards created within your organisation.
     x-displayName: Transactions
-  - name: Issuing > Card Profiles
-    description: View the card profiles available to your account.
-    x-displayName: Card Profiles
   - name: Payment Acceptance > Reference Data
     description: |-
       All card schemes publish account range information which helps understand the product, issuer country code, issuer name etc. Hence, merchants can request account range data under a particular PAN thereby enabling business logic such as:
@@ -2676,9 +2673,9 @@ paths:
                       tax_identification_number: 123-45-6789
                       type: INDIVIDUAL
                     billing_customer_id: bcus_hkpd7fedfgb004apkvs
-                    cancelled_at: 2025-05-10T18:00:30+0000
+                    cancelled_at: 2025-05-10T16:10:30+0000
                     client_secret: eyJhbGciOiJIUzI1NiJ9...
-                    completed_at: 2025-05-10T18:00:30+0000
+                    completed_at: 2025-05-10T16:10:30+0000
                     created_at: 2025-05-10T16:00:30+0000
                     currency: USD
                     customer_data:
@@ -2687,13 +2684,13 @@ paths:
                       type: INDIVIDUAL
                     customer_data_collection:
                       billing_address: AUTO
-                      tax_id: OPTIONAL_IF_SUPPORTED
+                      tax_id: DISABLED
                     discounts:
                       - coupon:
                           id: coup_abc123
                         type: COUPON
                     enable_automatic_tax: true
-                    expires_at: 2025-05-12T16:00:30+0000
+                    expires_at: 2025-05-10T17:00:30+0000
                     hosted_completion_page:
                       display: true
                     id: bco_sgstcdcpnh8sv3awiwo
@@ -2856,7 +2853,7 @@ paths:
                         - `DISABLED`: Tax id will not be collected.
                         - `OPTIONAL_IF_SUPPORTED`: Tax id will be optionally collected in the supported countries, by displaying a checkbox "I am purchasing as business".
                         - `REQUIRED_IF_SUPPORTED`: Tax id will always be collected if the country is in the supported list.
-                        Defaults to `OPTIONAL_IF_SUPPORTED`.
+                        Defaults to `DISABLED` when `customer_data.type` is `INDIVIDUAL`. Otherwise, defaults to `OPTIONAL_IF_SUPPORTED`, including for existing customers referenced by `billing_customer_id`.
                 discounts:
                   maxItems: 1
                   minItems: 0
@@ -3198,7 +3195,7 @@ paths:
                     type: INDIVIDUAL
                   customer_data_collection:
                     billing_address: AUTO
-                    tax_id: OPTIONAL_IF_SUPPORTED
+                    tax_id: DISABLED
                   discounts:
                     - coupon:
                         id: coup_abc123
@@ -3293,9 +3290,9 @@ paths:
                       tax_identification_number: 123-45-6789
                       type: INDIVIDUAL
                     billing_customer_id: bcus_hkpd7fedfgb004apkvs
-                    cancelled_at: 2025-05-10T18:00:30+0000
+                    cancelled_at: 2025-05-10T16:10:30+0000
                     client_secret: eyJhbGciOiJIUzI1NiJ9...
-                    completed_at: 2025-05-10T18:00:30+0000
+                    completed_at: 2025-05-10T16:10:30+0000
                     created_at: 2025-05-10T16:00:30+0000
                     currency: USD
                     customer_data:
@@ -3304,13 +3301,13 @@ paths:
                       type: INDIVIDUAL
                     customer_data_collection:
                       billing_address: AUTO
-                      tax_id: OPTIONAL_IF_SUPPORTED
+                      tax_id: DISABLED
                     discounts:
                       - coupon:
                           id: coup_abc123
                         type: COUPON
                     enable_automatic_tax: true
-                    expires_at: 2025-05-12T16:00:30+0000
+                    expires_at: 2025-05-10T17:00:30+0000
                     hosted_completion_page:
                       display: true
                     id: bco_sgstcdcpnh8sv3awiwo
@@ -3475,9 +3472,9 @@ paths:
                           tax_identification_number: 123-45-6789
                           type: INDIVIDUAL
                         billing_customer_id: bcus_hkpd7fedfgb004apkvs
-                        cancelled_at: 2025-05-10T18:00:30+0000
+                        cancelled_at: 2025-05-10T16:10:30+0000
                         client_secret: eyJhbGciOiJIUzI1NiJ9...
-                        completed_at: 2025-05-10T18:00:30+0000
+                        completed_at: 2025-05-10T16:10:30+0000
                         created_at: 2025-05-10T16:00:30+0000
                         currency: USD
                         customer_data:
@@ -3486,13 +3483,13 @@ paths:
                           type: INDIVIDUAL
                         customer_data_collection:
                           billing_address: AUTO
-                          tax_id: OPTIONAL_IF_SUPPORTED
+                          tax_id: DISABLED
                         discounts:
                           - coupon:
                               id: coup_abc123
                             type: COUPON
                         enable_automatic_tax: true
-                        expires_at: 2025-05-12T16:00:30+0000
+                        expires_at: 2025-05-10T17:00:30+0000
                         hosted_completion_page:
                           display: true
                         id: bco_sgstcdcpnh8sv3awiwo
@@ -3621,9 +3618,9 @@ paths:
                       tax_identification_number: 123-45-6789
                       type: INDIVIDUAL
                     billing_customer_id: bcus_hkpd7fedfgb004apkvs
-                    cancelled_at: 2025-05-10T18:00:30+0000
+                    cancelled_at: 2025-05-10T16:10:30+0000
                     client_secret: eyJhbGciOiJIUzI1NiJ9...
-                    completed_at: 2025-05-10T18:00:30+0000
+                    completed_at: 2025-05-10T16:10:30+0000
                     created_at: 2025-05-10T16:00:30+0000
                     currency: USD
                     customer_data:
@@ -3632,13 +3629,13 @@ paths:
                       type: INDIVIDUAL
                     customer_data_collection:
                       billing_address: AUTO
-                      tax_id: OPTIONAL_IF_SUPPORTED
+                      tax_id: DISABLED
                     discounts:
                       - coupon:
                           id: coup_abc123
                         type: COUPON
                     enable_automatic_tax: true
-                    expires_at: 2025-05-12T16:00:30+0000
+                    expires_at: 2025-05-10T17:00:30+0000
                     hosted_completion_page:
                       display: true
                     id: bco_sgstcdcpnh8sv3awiwo
@@ -3786,9 +3783,9 @@ paths:
                       tax_identification_number: 123-45-6789
                       type: INDIVIDUAL
                     billing_customer_id: bcus_hkpd7fedfgb004apkvs
-                    cancelled_at: 2025-05-10T18:00:30+0000
+                    cancelled_at: 2025-05-10T16:10:30+0000
                     client_secret: eyJhbGciOiJIUzI1NiJ9...
-                    completed_at: 2025-05-10T18:00:30+0000
+                    completed_at: 2025-05-10T16:10:30+0000
                     created_at: 2025-05-10T16:00:30+0000
                     currency: USD
                     customer_data:
@@ -3797,13 +3794,13 @@ paths:
                       type: INDIVIDUAL
                     customer_data_collection:
                       billing_address: AUTO
-                      tax_id: OPTIONAL_IF_SUPPORTED
+                      tax_id: DISABLED
                     discounts:
                       - coupon:
                           id: coup_abc123
                         type: COUPON
                     enable_automatic_tax: true
-                    expires_at: 2025-05-12T16:00:30+0000
+                    expires_at: 2025-05-10T17:00:30+0000
                     hosted_completion_page:
                       display: true
                     id: bco_sgstcdcpnh8sv3awiwo
@@ -21075,6 +21072,12 @@ paths:
           status_code: 200
           reason_phrase: OK
           response_body: *a198
+      x-scope:
+        - scope: payment_acceptance:read
+          group: Payment Acceptance
+          resource_name: Payment Acceptance
+          oauthSupported: true
+          apiKeySupported: true
       x-oauthSupported: true
       x-oboSupported: true
       x-resourceLevel: account
@@ -21137,6 +21140,12 @@ paths:
           status_code: 200
           reason_phrase: OK
           response_body: *a199
+      x-scope:
+        - scope: payment_acceptance:read
+          group: Payment Acceptance
+          resource_name: Payment Acceptance
+          oauthSupported: true
+          apiKeySupported: true
       x-oauthSupported: true
       x-oboSupported: true
       x-resourceLevel: account
@@ -21193,6 +21202,12 @@ paths:
           status_code: 200
           reason_phrase: OK
           response_body: *a200
+      x-scope:
+        - scope: payment_acceptance:read
+          group: Payment Acceptance
+          resource_name: Payment Acceptance
+          oauthSupported: true
+          apiKeySupported: true
       x-oauthSupported: true
       x-oboSupported: true
       x-resourceLevel: account
@@ -23603,7 +23618,7 @@ paths:
                       description: Optional 6- or 8-digit network BIN. If provided, the requested BIN is used only if it is active, mapped to your program, and compatible with the card. Otherwise, the request is rejected with an `ineligible_bin` error. If omitted, Airwallex selects an eligible BIN automatically. Values that are not 6 or 8 digits return `invalid_bin_format`. This field is available only to accounts enabled for BIN selection. Contact your Airwallex Account Manager to request access.
                     interchange_percent:
                       type: string
-                      description: Interchange percent of the card - This is only available for `sub_type="B2B_TRAVEL"` cards. Interchange can vary from 0.8 to 1.9, with increments of 0.1.
+                      description: Interchange percent of the card - This is only available for `sub_type="B2B_TRAVEL"` cards. Interchange can vary from 0.8 to 3.0, with increments of 0.1.
                     purpose:
                       type: string
                       description: |-
@@ -41592,6 +41607,12 @@ paths:
           status_code: 200
           reason_phrase: OK
           response_body: *a350
+      x-scope:
+        - scope: payment_acceptance:read
+          group: Payment Acceptance
+          resource_name: Payment Acceptance
+          oauthSupported: true
+          apiKeySupported: true
       x-oauthSupported: true
       x-oboSupported: true
       x-resourceLevel: account
@@ -80940,6 +80961,13 @@ webhooks:
         - Account Capability > Account Capability
       description: Account capability enabled.
       operationId: account_capability.enabled
+  account_capability.modified:
+    post:
+      summary: Capability data changed while the status is unchanged, including assigned MCC or MCC candidates for a payment method capability.
+      tags:
+        - Account Capability > Account Capability
+      description: Capability data changed while the status is unchanged, including assigned MCC or MCC candidates for a payment method capability.
+      operationId: account_capability.modified
   account_capability.pending:
     post:
       tags:
@@ -81096,6 +81124,24 @@ webhooks:
         - Billing > Usage Events
       description: The Failed Billing Usage Events have been aggregated.
       operationId: usage_event.aggregation_failed
+  checkout_session.cancelled:
+    post:
+      tags:
+        - Checkout > Checkout Sessions
+      description: The Checkout Session has been cancelled.
+      operationId: checkout_session.cancelled
+  checkout_session.completed:
+    post:
+      tags:
+        - Checkout > Checkout Sessions
+      description: The Checkout Session has completed.
+      operationId: checkout_session.completed
+  checkout_session.created:
+    post:
+      tags:
+        - Checkout > Checkout Sessions
+      description: The Checkout Session has been created.
+      operationId: checkout_session.created
   balance.adjustment:
     post:
       tags:
@@ -86126,7 +86172,7 @@ components:
             - `DISABLED`: Tax id will not be collected.
             - `OPTIONAL_IF_SUPPORTED`: Tax id will be optionally collected in the supported countries, by displaying a checkbox "I am purchasing as business".
             - `REQUIRED_IF_SUPPORTED`: Tax id will always be collected if the country is in the supported list.
-            Defaults to `OPTIONAL_IF_SUPPORTED`.
+            Defaults to `DISABLED` when `customer_data.type` is `INDIVIDUAL`. Otherwise, defaults to `OPTIONAL_IF_SUPPORTED`, including for existing customers referenced by `billing_customer_id`.
       description: Provides configuration for the Billing Checkout to collect information from customers.
     Billing_HostedCompletionPage:
       required:
@@ -91640,7 +91686,7 @@ components:
       properties:
         interchange_percent:
           type: string
-          description: Interchange percent of the card - This is only available for `sub_type="B2B_TRAVEL"` cards. Interchange can vary from 0.8 to 1.9, with increments of 0.1.
+          description: Interchange percent of the card - This is only available for `sub_type="B2B_TRAVEL"` cards. Interchange can vary from 0.8 to 3.0, with increments of 0.1.
         purpose:
           type: string
           enum:
@@ -108993,7 +109039,6 @@ x-tagGroups:
       - Issuing > Merchant Brands
       - Issuing > Transaction Disputes
       - Issuing > Transactions
-      - Issuing > Card Profiles
   - name: Payments
     tags:
       - Payment Acceptance > Reference Data
