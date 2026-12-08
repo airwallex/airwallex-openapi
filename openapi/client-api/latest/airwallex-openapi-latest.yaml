@@ -237,6 +237,9 @@ tags:
   - name: Issuing > Transactions
     description: You can view [transactions](/docs/issuing/transactions/retrieve-card-transactions) processed against individual cards or for all cards created within your organisation.
     x-displayName: Transactions
+  - name: Issuing > Card Profiles
+    description: View the card profiles available to your account.
+    x-displayName: Card Profiles
   - name: Payment Acceptance > Reference Data
     description: |-
       All card schemes publish account range information which helps understand the product, issuer country code, issuer name etc. Hence, merchants can request account range data under a particular PAN thereby enabling business logic such as:
@@ -2819,7 +2822,7 @@ paths:
                       description: |-
                         The prefilled email of the customer.
                         If this field or a `billing_customer_id` with an email on file is provided, the email will be prefilled and will not be editable during checkout.
-                        If neither is provided, Billing Checkout will prompt the customer to enter their email during the checkout process.
+                        If neither is provided, `customer_data_collection.email` controls whether the email address is collected.
                     name:
                       maxLength: 200
                       minLength: 0
@@ -2827,7 +2830,7 @@ paths:
                       description: |-
                         The prefilled name of the customer.
                         If this field or a `billing_customer_id` with a name on file is provided, the name will be prefilled and will not be editable during checkout.
-                        If neither is provided, Billing Checkout will prompt the customer to enter their name during checkout.
+                        If neither is provided, `customer_data_collection.name` controls whether the name is collected.
                     type:
                       type: string
                       description: |-
@@ -2837,6 +2840,36 @@ paths:
                   type: object
                   description: Provides configuration for the Billing Checkout to collect information from customers.
                   properties:
+                    name:
+                      type: string
+                      enum:
+                        - AUTO
+                        - REQUIRED
+                      x-enumDescriptions:
+                        AUTO: Skips name collection for `INDIVIDUAL` customers. Collects a missing name for `BUSINESS` customers.
+                        REQUIRED: Collects the name if it is missing.
+                      default: REQUIRED
+                      example: AUTO
+                      description: |-
+                        Controls whether the customer's name is collected during checkout.
+                        - `AUTO`: Skips name collection for `INDIVIDUAL` customers. Collects a missing name for `BUSINESS` customers.
+                        - `REQUIRED`: Collects the name if it is missing.
+                        Defaults to `REQUIRED`.
+                    email:
+                      type: string
+                      enum:
+                        - REQUIRED
+                        - DISABLED
+                      x-enumDescriptions:
+                        REQUIRED: Collects the email address if it is missing.
+                        DISABLED: Skips email collection in the customer information section. Email address will still be collected during payment when required by the selected payment method.
+                      default: REQUIRED
+                      example: DISABLED
+                      description: |-
+                        Controls whether the customer's email address is collected during checkout.
+                        - `REQUIRED`: Collects the email address if it is missing.
+                        - `DISABLED`: Skips email collection in the customer information section. Email address will still be collected during payment when required by the selected payment method.
+                        Defaults to `REQUIRED`.
                     billing_address:
                       pattern: ^(AUTO|REQUIRED)$
                       type: string
@@ -3074,9 +3107,11 @@ paths:
                   type: object
                   description: Payment settings of this Billing Checkout.
                   properties:
+                    automatic_currency_conversion:
+                      $ref: "#/components/schemas/CheckoutAutomaticCurrencyConversion"
                     pay_by_invoice_enabled:
                       type: boolean
-                      description: Enables the option to "Request an invoice" for payment. After the customer confirms to pay with this option, the status of Billing Checkout will transit to COMPLETED, and an invoice will be generated. The invoice will inherit the payment_options of this Billing Checkout, and other configurations in invoice_data. Only applicable when mode is `PAYMENT`, and the type of the customer is `BUSINESS`.
+                      description: Enables the "Request an invoice" payment option. When the customer confirms this option, the Billing Checkout status transitions to `COMPLETED`, and an invoice is generated. The invoice inherits the `payment_options` from the Billing Checkout and uses the other configurations specified in `invoice_data`. Only applicable when mode is `PAYMENT` and the customer type is `BUSINESS`.
                     payment_method_save:
                       type: object
                       description: Settings for saving this payment method for future use.
@@ -3171,6 +3206,16 @@ paths:
                   type: object
                   description: UI configuration for the hosted checkout page.
                   properties:
+                    hide_known_customer_data:
+                      type: boolean
+                      default: false
+                      example: true
+                      description: |-
+                        Whether to hide the customer's known name and email address in the customer information section. Applies to information provided through `customer_data` or available on the customer referenced by `billing_customer_id`.
+
+                        Defaults to `false`.
+
+                        Hiding provided information does not remove it or require the customer to enter it again. Missing required information is still collected.
                     theme_id:
                       type: string
                       description: ID of the theme to apply to this billing checkout, overriding the theme configured for its legal entity. You can find the theme ID in the Airwallex web app under Settings > Themes.
@@ -11518,7 +11563,15 @@ paths:
                   description: A future timestamp in the first billing cycle as the reference point to align the future billing date.
                 collection_method:
                   type: string
-                  description: Specify how payment is collected, one of `AUTO_CHARGE`, `CHARGE_ON_CHECKOUT` or `OUT_OF_BAND`.
+                  description: Specifies how payment is collected from the customer.
+                  enum:
+                    - AUTO_CHARGE
+                    - CHARGE_ON_CHECKOUT
+                    - OUT_OF_BAND
+                  x-enumDescriptions:
+                    AUTO_CHARGE: Automatically charges the customer's saved Payment Source.
+                    CHARGE_ON_CHECKOUT: Collects payment through a digital invoice link. Requires a `linked_payment_account_id` for an account with Airwallex Payments activated.
+                    OUT_OF_BAND: Collects payment outside Airwallex Billing. Manually mark the invoice as paid after confirming receipt of funds.
                 currency:
                   type: string
                   description: The currency of the subscription in 3-letter ISO-4217 format.
@@ -12526,7 +12579,15 @@ paths:
                   description: "`true` if the subscription is scheduled to be cancelled at the end of the current period, `false` otherwise."
                 collection_method:
                   type: string
-                  description: Specify how payment is collected, one of `AUTO_CHARGE`, `CHARGE_ON_CHECKOUT` or `OUT_OF_BAND`.
+                  description: Specifies how payment is collected from the customer.
+                  enum:
+                    - AUTO_CHARGE
+                    - CHARGE_ON_CHECKOUT
+                    - OUT_OF_BAND
+                  x-enumDescriptions:
+                    AUTO_CHARGE: Automatically charges the customer's saved Payment Source.
+                    CHARGE_ON_CHECKOUT: Collects payment through a digital invoice link. Requires a `linked_payment_account_id` for an account with Airwallex Payments activated.
+                    OUT_OF_BAND: Collects payment outside Airwallex Billing. Manually mark the invoice as paid after confirming receipt of funds.
                 days_until_due:
                   minimum: 0
                   type: integer
@@ -13581,7 +13642,7 @@ paths:
       tags:
         - Core Resources > Balances
       summary: 2|Retrieve the Balance History
-      description: Get balance history for an account based on the transaction currency. The response contains records where each record represents a change to the balance. You can filter results using the date range parameters, `from_post_at` and `to_post_at`, representing the time the balance change occurred in your Wallet. The date range should be within 7 days when using `page_num` to paginate through history. Alternatively, you can paginate using the `page` parameter to retrieve either the previous page or the next page of results.
+      description: Retrieves balance history for an account based on the transaction currency. The response contains records where each record represents a change to the balance. You can filter results using the date range parameters, `from_post_at` and `to_post_at`, representing the time the balance change occurred in your account. The date range should be within 7 days when using `page_num` to paginate through history. Alternatively, you can paginate using the `page` parameter to retrieve either the previous page or the next page of results.
       operationId: listHistory
       parameters:
         - name: account_type
@@ -13599,7 +13660,7 @@ paths:
             type: string
         - name: from_post_at
           in: query
-          description: The start date (inclusive) of the date range during which balance activity occurred in your Wallet. Specify the date in ISO8601 format. If not specified, `from_post_at` defaults to 7 days before `to_post_at`.
+          description: The start date (inclusive) of the date range during which balance activity occurred in your account. Specify the date in ISO8601 format. If not specified, `from_post_at` defaults to 7 days before `to_post_at`.
           required: false
           schema:
             type: string
@@ -13609,7 +13670,7 @@ paths:
             A bookmark for use in pagination to retrieve either the next page or the previous page of results. You can fetch the value for this identifier from the response of the previous API call.
             To retrieve the next page of results, pass the value of `page_after` (if not null) from the response to a subsequent call.
             To retrieve the previous page of results, pass the value of `page_before` (if not null) from the response to a subsequent call.
-            Passing `page=0` will override the 7 day default for null date ranges, enabling a complete search of the Wallet balance records.
+            Passing `page=0` will override the 7 day default for null date ranges, enabling a complete search of the account balance records.
           required: false
           schema:
             type: string
@@ -13637,7 +13698,7 @@ paths:
             type: string
         - name: to_post_at
           in: query
-          description: The end date (exclusive) of the date range during which the balance activity occurred in your Wallet. Specify the date in ISO8601 format. Defaults to today if neither this field nor from_post_at are specified. If from_post_at is specified, then to_post_at defaults to 7 days after the from_post_at date.
+          description: The end date (exclusive) of the date range during which the balance activity occurred in your account. Specify the date in ISO8601 format. Defaults to today if neither this field nor from_post_at are specified. If from_post_at is specified, then to_post_at defaults to 7 days after the from_post_at date.
           required: false
           schema:
             type: string
@@ -23616,6 +23677,10 @@ paths:
                       type: string
                       pattern: ^\d{6}(\d{2})?$
                       description: Optional 6- or 8-digit network BIN. If provided, the requested BIN is used only if it is active, mapped to your program, and compatible with the card. Otherwise, the request is rejected with an `ineligible_bin` error. If omitted, Airwallex selects an eligible BIN automatically. Values that are not 6 or 8 digits return `invalid_bin_format`. This field is available only to accounts enabled for BIN selection. Contact your Airwallex Account Manager to request access.
+                    card_profile_id:
+                      type: string
+                      format: uuid
+                      description: Unique identifier of the card profile to use when creating the card. Card profiles are configured per account and define the card program, card art, and other defaults and limits for a specific card offering. If provided, the card's program and card art are resolved from this profile. If omitted, the card is resolved using the other program fields as usual.
                     interchange_percent:
                       type: string
                       description: Interchange percent of the card - This is only available for `sub_type="B2B_TRAVEL"` cards. Interchange can vary from 0.8 to 3.0, with increments of 0.1.
@@ -24037,7 +24102,7 @@ paths:
     get:
       tags:
         - Issuing > Cards
-      summary: 7|List all Sensitive Card Details
+      summary: 7|Retrieve Sensitive Card Details
       description: Get sensitive card information for virtual cards. This endpoint will only return data for active cards.
       operationId: listDetails
       parameters:
@@ -24109,7 +24174,7 @@ paths:
     get:
       tags:
         - Issuing > Cards
-      summary: 8|List all Card Remaining Limits
+      summary: 8|Retrieve Card Remaining Limits
       description: Retrieve remaining limits of a card.
       operationId: listLimits
       parameters:
@@ -27057,6 +27122,12 @@ paths:
           status_code: 200
           reason_phrase: OK
           response_body: *a249
+      x-scope:
+        - scope: payment_acceptance:read
+          group: Payment Acceptance
+          resource_name: Payment Acceptance
+          oauthSupported: true
+          apiKeySupported: true
       x-oauthSupported: true
       x-oboSupported: true
       x-resourceLevel: account
@@ -27248,6 +27319,12 @@ paths:
           status_code: 200
           reason_phrase: OK
           response_body: *a251
+      x-scope:
+        - scope: payment_acceptance:read
+          group: Payment Acceptance
+          resource_name: Payment Acceptance
+          oauthSupported: true
+          apiKeySupported: true
       x-oauthSupported: true
       x-oboSupported: true
       x-resourceLevel: account
@@ -27547,6 +27624,12 @@ paths:
           status_code: 200
           reason_phrase: OK
           response_body: *a256
+      x-scope:
+        - scope: payment_acceptance:read
+          group: Payment Acceptance
+          resource_name: Payment Acceptance
+          oauthSupported: true
+          apiKeySupported: true
       x-oauthSupported: true
       x-oboSupported: true
       x-resourceLevel: account
@@ -27726,6 +27809,12 @@ paths:
           status_code: 200
           reason_phrase: OK
           response_body: *a259
+      x-scope:
+        - scope: payment_acceptance:read
+          group: Payment Acceptance
+          resource_name: Payment Acceptance
+          oauthSupported: true
+          apiKeySupported: true
       x-oauthSupported: true
       x-oboSupported: true
       x-resourceLevel: account
@@ -51279,6 +51368,12 @@ paths:
           status_code: 200
           reason_phrase: OK
           response_body: *a419
+      x-scope:
+        - scope: transfer:write
+          group: Authentication
+          resource_name: Embedded Components - Transfers
+          oauthSupported: true
+          apiKeySupported: true
       x-oauthSupported: true
       x-oboSupported: true
       x-resourceLevel: account
@@ -55848,6 +55943,10 @@ paths:
                           nationality:
                             type: string
                             description: Nationality of the business person. (2-letter ISO 3166-2 country code) Required for all persons except director-only persons in AU/NZ.
+                          ownership_percentage:
+                            type: number
+                            description: Direct or indirect beneficial ownership percentage. Optional and nullable; only applicable to persons with the BENEFICIAL_OWNER role. Accepts a JSON number greater than 0 and up to 100, with at most two decimal places. Responses preserve stored precision. Total ownership is validated only on submission and must not exceed 100, excluding omitted/null values.
+                            example: 25.5
                           person_id:
                             type: string
                             description: Read-only. Unique Id of this person. Returned in responses after the person is created. Include this field when updating existing persons (API version 2023-06-01+) to update the correct record; omitting it creates a new person.
@@ -62386,6 +62485,10 @@ paths:
                           nationality:
                             type: string
                             description: Nationality of the business person. (2-letter ISO 3166-2 country code) Required for all persons except director-only persons in AU/NZ.
+                          ownership_percentage:
+                            type: number
+                            description: Direct or indirect beneficial ownership percentage. Optional and nullable; only applicable to persons with the BENEFICIAL_OWNER role. Accepts a JSON number greater than 0 and up to 100, with at most two decimal places. Responses preserve stored precision. Total ownership is validated only on submission and must not exceed 100, excluding omitted/null values.
+                            example: 25.5
                           person_id:
                             type: string
                             description: Read-only. Unique Id of this person. Returned in responses after the person is created. Include this field when updating existing persons (API version 2023-06-01+) to update the correct record; omitting it creates a new person.
@@ -66408,6 +66511,12 @@ paths:
           request_body: *a483
           response_body: *a484
       x-oauthSupported: false
+      x-scope:
+        - scope: scale.platform_liquidity_program:write
+          group: Embedded Finance
+          resource_name: Platform Liquidity Programs
+          oauthSupported: false
+          apiKeySupported: true
       x-resourceLevel: account
       x-badges:
         - name: Beta
@@ -66522,6 +66631,12 @@ paths:
           request_body: *a485
           response_body: *a486
       x-oauthSupported: false
+      x-scope:
+        - scope: scale.platform_liquidity_program:write
+          group: Embedded Finance
+          resource_name: Platform Liquidity Programs
+          oauthSupported: false
+          apiKeySupported: true
       x-resourceLevel: account
       x-badges:
         - name: Beta
@@ -66622,6 +66737,12 @@ paths:
           reason_phrase: OK
           response_body: *a487
       x-oauthSupported: false
+      x-scope:
+        - scope: scale.platform_liquidity_program:read
+          group: Embedded Finance
+          resource_name: Platform Liquidity Programs
+          oauthSupported: false
+          apiKeySupported: true
       x-resourceLevel: account
       x-badges:
         - name: Beta
@@ -66746,6 +66867,12 @@ paths:
           reason_phrase: OK
           response_body: *a488
       x-oauthSupported: false
+      x-scope:
+        - scope: scale.platform_liquidity_program:read
+          group: Embedded Finance
+          resource_name: Platform Liquidity Programs
+          oauthSupported: false
+          apiKeySupported: true
       x-resourceLevel: account
       x-badges:
         - name: Beta
@@ -66930,6 +67057,12 @@ paths:
           request_body: *a491
           response_body: *a492
       x-oauthSupported: false
+      x-scope:
+        - scope: scale.platform_liquidity_program:write
+          group: Embedded Finance
+          resource_name: Platform Liquidity Programs
+          oauthSupported: false
+          apiKeySupported: true
       x-resourceLevel: account
       x-badges:
         - name: Beta
@@ -67021,6 +67154,12 @@ paths:
           reason_phrase: OK
           response_body: *a493
       x-oauthSupported: false
+      x-scope:
+        - scope: scale.platform_liquidity_program:read
+          group: Embedded Finance
+          resource_name: Platform Liquidity Programs
+          oauthSupported: false
+          apiKeySupported: true
       x-resourceLevel: account
       x-badges:
         - name: Beta
@@ -67117,6 +67256,12 @@ paths:
           reason_phrase: OK
           response_body: *a494
       x-oauthSupported: false
+      x-scope:
+        - scope: scale.platform_liquidity_program:read
+          group: Embedded Finance
+          resource_name: Platform Liquidity Programs
+          oauthSupported: false
+          apiKeySupported: true
       x-resourceLevel: account
       x-badges:
         - name: Beta
@@ -67231,6 +67376,12 @@ paths:
           request_body: *a495
           response_body: *a496
       x-oauthSupported: false
+      x-scope:
+        - scope: scale.platform_liquidity_program:write
+          group: Embedded Finance
+          resource_name: Platform Liquidity Programs
+          oauthSupported: false
+          apiKeySupported: true
       x-resourceLevel: account
       x-badges:
         - name: Beta
@@ -70345,6 +70496,12 @@ paths:
           reason_phrase: OK
           request_body: *a524
           response_body: *a525
+      x-scope:
+        - scope: simulation:write
+          group: Simulations
+          resource_name: Simulations
+          oauthSupported: true
+          apiKeySupported: true
       x-oauthSupported: true
       x-oboSupported: true
       x-resourceLevel: account
@@ -70860,6 +71017,12 @@ paths:
           reason_phrase: OK
           request_body: *a532
           response_body: *a533
+      x-scope:
+        - scope: simulation:write
+          group: Simulations
+          resource_name: Simulations
+          oauthSupported: true
+          apiKeySupported: true
       x-oauthSupported: true
       x-oboSupported: true
       x-resourceLevel: account
@@ -72617,6 +72780,12 @@ paths:
           reason_phrase: OK
           request_body: *a548
           response_body: *a549
+      x-scope:
+        - scope: simulation:write
+          group: Simulations
+          resource_name: Simulations
+          oauthSupported: true
+          apiKeySupported: true
       x-oauthSupported: true
       x-resourceLevel: account
   /api/v1/simulation/pa/pos/terminals/generate_activation_code:
@@ -72677,6 +72846,12 @@ paths:
           reason_phrase: Created
           request_body: *a550
           response_body: *a551
+      x-scope:
+        - scope: simulation:write
+          group: Simulations
+          resource_name: Simulations
+          oauthSupported: true
+          apiKeySupported: true
       x-oauthSupported: true
       x-resourceLevel: account
   /api/v1/simulation/pa/pos/terminals/payment_scenarios:
@@ -72720,6 +72895,12 @@ paths:
           status_code: 200
           reason_phrase: OK
           response_body: *a552
+      x-scope:
+        - scope: simulation:write
+          group: Simulations
+          resource_name: Simulations
+          oauthSupported: true
+          apiKeySupported: true
       x-oauthSupported: true
       x-resourceLevel: account
   /api/v1/simulation/pa/pos/terminals/turn_off:
@@ -72782,6 +72963,12 @@ paths:
           reason_phrase: OK
           request_body: *a553
           response_body: *a554
+      x-scope:
+        - scope: simulation:write
+          group: Simulations
+          resource_name: Simulations
+          oauthSupported: true
+          apiKeySupported: true
       x-oauthSupported: true
       x-resourceLevel: account
   /api/v1/simulation/pa/pos/terminals/turn_on:
@@ -72844,6 +73031,12 @@ paths:
           reason_phrase: OK
           request_body: *a555
           response_body: *a556
+      x-scope:
+        - scope: simulation:write
+          group: Simulations
+          resource_name: Simulations
+          oauthSupported: true
+          apiKeySupported: true
       x-oauthSupported: true
       x-resourceLevel: account
   /api/v1/simulation/transfers/{id}/transition:
@@ -78846,6 +79039,12 @@ paths:
           status_code: 200
           reason_phrase: OK
           response_body: *a599
+      x-scope:
+        - scope: fx.conversion:read
+          group: Transactional FX
+          resource_name: Conversion
+          oauthSupported: true
+          apiKeySupported: true
       x-oauthSupported: true
       x-oboSupported: true
       x-resourceLevel: account
@@ -81152,13 +81351,13 @@ webhooks:
     post:
       tags:
         - Core Resources > Balances
-      description: Balance increase. Collection via global account settled to wallet.
+      description: Balance increase. Collection via global account settled to your Airwallex account.
       operationId: balance.ga.top_up
   balance.va.top_up:
     post:
       tags:
         - Core Resources > Balances
-      description: Balance increase. Deposit via virtual account settled to wallet.
+      description: Balance increase. Deposit via virtual account settled to your Airwallex account.
       operationId: balance.va.top_up
   deposit.pending:
     post:
@@ -81729,6 +81928,17 @@ webhooks:
       tags:
         - Payment Acceptance > Payment Attempts
       description: A payment attempt has been authorized.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                data:
+                  type: object
+                  properties:
+                    object:
+                      $ref: "#/components/schemas/PaymentAttempt"
       operationId: payment_attempt.authorized
   payment_attempt.cancelled:
     post:
@@ -81933,6 +82143,17 @@ webhooks:
       tags:
         - Payment Acceptance > Payment Intents
       description: A payment intent requires capture.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                data:
+                  type: object
+                  properties:
+                    object:
+                      $ref: "#/components/schemas/PaymentIntentSingle"
       operationId: payment_intent.requires_capture
   payment_intent.requires_customer_action:
     post:
@@ -81951,6 +82172,17 @@ webhooks:
       tags:
         - Payment Acceptance > Payment Intents
       description: A payment intent has succeeded.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                data:
+                  type: object
+                  properties:
+                    object:
+                      $ref: "#/components/schemas/PaymentIntentSingle"
       operationId: payment_intent.succeeded
   payment_intent.updated:
     post:
@@ -82210,6 +82442,102 @@ webhooks:
         - Payouts > Batch Transfers
       description: batch transfer is in scheduled status.
       operationId: payout.batch_transfers.scheduled
+  payout.beneficiary_tax_profile.action_required:
+    post:
+      tags:
+        - Tax > Beneficiary Tax Profiles
+      description: The beneficiary tax profile requires additional information or action before verification can proceed.
+      operationId: payout.beneficiary_tax_profile.action_required
+  payout.beneficiary_tax_profile.amendment.approved:
+    post:
+      tags:
+        - Tax > Beneficiary Tax Profiles
+      description: The beneficiary tax profile amendment has been approved.
+      operationId: payout.beneficiary_tax_profile.amendment.approved
+  payout.beneficiary_tax_profile.amendment.pending:
+    post:
+      tags:
+        - Tax > Beneficiary Tax Profiles
+      description: The beneficiary tax profile amendment is pending verification.
+      operationId: payout.beneficiary_tax_profile.amendment.pending
+  payout.beneficiary_tax_profile.amendment.rejected:
+    post:
+      tags:
+        - Tax > Beneficiary Tax Profiles
+      description: The beneficiary tax profile amendment has been rejected.
+      operationId: payout.beneficiary_tax_profile.amendment.rejected
+  payout.beneficiary_tax_profile.ready:
+    post:
+      tags:
+        - Tax > Beneficiary Tax Profiles
+      description: The beneficiary tax profile has passed verification and is ready to use for filing.
+      operationId: payout.beneficiary_tax_profile.ready
+  payout.beneficiary_tax_profile.rejected:
+    post:
+      tags:
+        - Tax > Beneficiary Tax Profiles
+      description: The beneficiary tax profile has been rejected.
+      operationId: payout.beneficiary_tax_profile.rejected
+  payout.beneficiary_tax_profile.submitted:
+    post:
+      tags:
+        - Tax > Beneficiary Tax Profiles
+      description: The beneficiary tax profile has been submitted and is under review.
+      operationId: payout.beneficiary_tax_profile.submitted
+  payout.beneficiary_tax_statement.accepted:
+    post:
+      tags:
+        - Tax > Beneficiary Tax Statements
+      description: The IRS has accepted the submitted beneficiary tax statement.
+      operationId: payout.beneficiary_tax_statement.accepted
+  payout.beneficiary_tax_statement.expired:
+    post:
+      tags:
+        - Tax > Beneficiary Tax Statements
+      description: The beneficiary tax statement has expired and will no longer be filed.
+      operationId: payout.beneficiary_tax_statement.expired
+  payout.beneficiary_tax_statement.filed:
+    post:
+      tags:
+        - Tax > Beneficiary Tax Statements
+      description: The beneficiary tax statement has been submitted to the IRS.
+      operationId: payout.beneficiary_tax_statement.filed
+  payout.beneficiary_tax_statement.filing_in_progress:
+    post:
+      tags:
+        - Tax > Beneficiary Tax Statements
+      description: Filing of the beneficiary tax statement is in progress.
+      operationId: payout.beneficiary_tax_statement.filing_in_progress
+  payout.beneficiary_tax_statement.filing_not_applicable:
+    post:
+      tags:
+        - Tax > Beneficiary Tax Statements
+      description: Filing is not applicable to the beneficiary tax statement.
+      operationId: payout.beneficiary_tax_statement.filing_not_applicable
+  payout.beneficiary_tax_statement.filing_optional:
+    post:
+      tags:
+        - Tax > Beneficiary Tax Statements
+      description: Filing the beneficiary tax statement is optional.
+      operationId: payout.beneficiary_tax_statement.filing_optional
+  payout.beneficiary_tax_statement.filing_required:
+    post:
+      tags:
+        - Tax > Beneficiary Tax Statements
+      description: The beneficiary tax statement must be filed.
+      operationId: payout.beneficiary_tax_statement.filing_required
+  payout.beneficiary_tax_statement.not_ready:
+    post:
+      tags:
+        - Tax > Beneficiary Tax Statements
+      description: Payer or recipient details are incomplete. The beneficiary tax statement is not ready to be filed.
+      operationId: payout.beneficiary_tax_statement.not_ready
+  payout.beneficiary_tax_statement.rejected:
+    post:
+      tags:
+        - Tax > Beneficiary Tax Statements
+      description: The IRS has rejected the submitted beneficiary tax statement.
+      operationId: payout.beneficiary_tax_statement.rejected
   payment.bank.statements.file:
     post:
       tags:
@@ -83475,6 +83803,15 @@ components:
           description: The effective tax percent of this line item.
           maximum: 100
           minimum: 0
+    CheckoutAutomaticCurrencyConversion:
+      type: object
+      required:
+        - enabled
+      properties:
+        enabled:
+          type: boolean
+          description: Indicates whether Automatic Currency Conversion is enabled for this Billing Checkout. Set to `true` to enable it, or `false` to opt out for this checkout. Setting this to `true` requires account-level Automatic Currency Conversion to be enabled; otherwise, the request returns a `400` `validation_error`. The account-level setting is also checked when the hosted checkout page loads. If it is disabled at that time, the customer is charged in the pricing currency without currency conversion.
+      description: Settings for Automatic Currency Conversion on this Billing Checkout. If you omit this object, the checkout inherits your account-level Automatic Currency Conversion setting and the response omits this field. Applicable when `mode` is `PAYMENT` or `SUBSCRIPTION`. Passing this object when `mode` is `SETUP` returns a `400` `validation_error`. When `pay_by_invoice_enabled` is `true`, the hosted payment page for the generated invoice inherits this setting.
     CheckoutPaymentMethodSave:
       type: object
       properties:
@@ -83494,6 +83831,8 @@ components:
     CheckoutPaymentOptionsResponse:
       type: object
       properties:
+        automatic_currency_conversion:
+          $ref: "#/components/schemas/CheckoutAutomaticCurrencyConversion"
         pay_by_invoice_enabled:
           type: boolean
           description: Enables the option to "Request an invoice" for payment. After the customer confirms to pay with this option, the status of Billing Checkout will transit to COMPLETED, and an invoice will be generated. The invoice will inherit the payment_options of this Billing Checkout, and other configurations in invoice_data. Only applicable when mode is `PAYMENT`, and the type of the customer is `BUSINESS`.
@@ -83733,6 +84072,16 @@ components:
           type: object
           description: UI configuration for the hosted checkout page.
           properties:
+            hide_known_customer_data:
+              type: boolean
+              default: false
+              example: true
+              description: |-
+                Whether to hide the customer's known name and email address in the customer information section. Applies to information provided through `customer_data` or available on the customer referenced by `billing_customer_id`.
+
+                Defaults to `false`.
+
+                Hiding provided information does not remove it or require the customer to enter it again. Missing required information is still collected.
             theme_id:
               type: string
               description: ID of the theme to apply to this billing checkout, overriding the theme configured for its legal entity.
@@ -85779,7 +86128,15 @@ components:
           description: Time when the cancellation request was received.
         collection_method:
           type: string
-          description: Specify how payment is collected, one of `AUTO_CHARGE`, `CHARGE_ON_CHECKOUT` or `OUT_OF_BAND`.
+          description: Specifies how payment is collected from the customer.
+          enum:
+            - AUTO_CHARGE
+            - CHARGE_ON_CHECKOUT
+            - OUT_OF_BAND
+          x-enumDescriptions:
+            AUTO_CHARGE: Automatically charges the customer's saved Payment Source.
+            CHARGE_ON_CHECKOUT: Collects payment through a digital invoice link. Requires a `linked_payment_account_id` for an account with Airwallex Payments activated.
+            OUT_OF_BAND: Collects payment outside Airwallex Billing. Manually mark the invoice as paid after confirming receipt of funds.
         created_at:
           type: string
           description: Time when the subscription was created.
@@ -86136,7 +86493,7 @@ components:
           description: |-
             The prefilled email of the customer.
             If this field or a `billing_customer_id` with an email on file is provided, the email will be prefilled and will not be editable during checkout.
-            If neither is provided, Billing Checkout will prompt the customer to enter their email during the checkout process.
+            If neither is provided, `customer_data_collection.email` controls whether the email address is collected.
         name:
           maxLength: 200
           minLength: 0
@@ -86144,7 +86501,7 @@ components:
           description: |-
             The prefilled name of the customer.
             If this field or a `billing_customer_id` with a name on file is provided, the name will be prefilled and will not be editable during checkout.
-            If neither is provided, Billing Checkout will prompt the customer to enter their name during checkout.
+            If neither is provided, `customer_data_collection.name` controls whether the name is collected.
         type:
           type: string
           description: |-
@@ -86156,6 +86513,40 @@ components:
     Billing_CustomerDataCollection:
       type: object
       properties:
+        name:
+          type: string
+          enum:
+            - AUTO
+            - REQUIRED
+          x-enumDescriptions:
+            AUTO: Skips name collection for `INDIVIDUAL` customers. Collects a missing name for `BUSINESS` customers.
+            REQUIRED: Collects the name if it is missing.
+          default: REQUIRED
+          example: AUTO
+          description: |-
+            Controls whether the customer's name is collected during checkout.
+
+            - `AUTO`: Skips name collection for `INDIVIDUAL` customers. Collects a missing name for `BUSINESS` customers.
+            - `REQUIRED`: Collects the name if it is missing.
+
+            Defaults to `REQUIRED`.
+        email:
+          type: string
+          enum:
+            - REQUIRED
+            - DISABLED
+          x-enumDescriptions:
+            REQUIRED: Collects the email address if it is missing.
+            DISABLED: Skips email collection in the customer information section. Email address will still be collected during payment when required by the selected payment method.
+          default: REQUIRED
+          example: DISABLED
+          description: |-
+            Controls whether the customer's email address is collected during checkout.
+
+            - `REQUIRED`: Collects the email address if it is missing.
+            - `DISABLED`: Skips email collection in the customer information section. Email address will still be collected during payment when required by the selected payment method.
+
+            Defaults to `REQUIRED`.
         billing_address:
           pattern: ^(AUTO|REQUIRED)$
           type: string
@@ -91684,6 +92075,10 @@ components:
     NonPciCardProgram:
       type: object
       properties:
+        card_profile_id:
+          type: string
+          format: uuid
+          description: Unique identifier of the card profile used to create this card, if one was applied. When `card_profile_id` is supplied in the Create Card request, the card's program and card art are resolved from that profile.
         interchange_percent:
           type: string
           description: Interchange percent of the card - This is only available for `sub_type="B2B_TRAVEL"` cards. Interchange can vary from 0.8 to 3.0, with increments of 0.1.
@@ -92466,6 +92861,234 @@ components:
         transaction_type:
           type: string
           description: Transaction type - one of `AUTHORIZATION`, `CLEARING`, `REFUND`, `REVERSAL`, `ORIGINAL_CREDIT`.
+    PaymentAttempt:
+      type: object
+      properties:
+        acquirer_reference_number:
+          type: string
+          description: Acquirer reference number of the card payment. Will be populated after the payment attempt has transitioned to the `CAPTURE_REQUESTED` or `SETTLED` status.
+        agentic_payment_data:
+          $ref: "#/components/schemas/AgenticPaymentDataResponse"
+        amount:
+          type: number
+          description: Amount of the Payment Attempt.
+        authentication_data:
+          $ref: "#/components/schemas/AuthenticationData"
+          description: Authentication data which contains AVS result, CVC result, three domain secure result and fraud evaluation result.
+        authorization_code:
+          type: string
+          description: Authorization response code from issuer when the payment is authorized successfully.
+        captured_amount:
+          type: number
+          description: Captured amount.
+        created_at:
+          type: string
+          format: date-time
+          description: Time at which this Payment Attempt was created.
+        currency:
+          type: string
+          description: Currency of the Payment Attempt.
+        dcc_data:
+          $ref: "#/components/schemas/Dcc"
+          description: Present when DCC amount is available and DCC currency is different from Payment Intent currency. DCC could be conducted either by third party or Airwallex when using Airwallex DCC product.
+        failure_code:
+          type: string
+          description: Payment Attempt failure code. One of `authentication_failed`, `capture_failed`, `authorization_failed`, `provider_unavailable`, `system_unavailable`, `fraud_rejected`.
+        failure_details:
+          $ref: "#/components/schemas/Payment_Acceptance_FailureDetails"
+          description: Failure details. Only applicable when status is FAILED.
+        id:
+          type: string
+          description: Unique identifier for the Payment Attempt.
+        merchant_advice_code:
+          type: string
+          description: An advice code from issuer to provide more details about the payment. It can be useful when implementing a retry logic for declined payments.
+        merchant_order_id:
+          type: string
+          description: Merchant order unique identifier of the Payment Attempt.
+        payment_consent_id:
+          type: string
+          description: Payment Consent unique identifier of the Payment Attempt.
+        payment_intent_id:
+          type: string
+          description: Payment Intent unique identifier of the Payment Attempt.
+        payment_method:
+          $ref: "#/components/schemas/AttemptPaymentMethodDetail"
+          description: Payment Method used by the Payment Attempt.
+        payment_method_options:
+          $ref: "#/components/schemas/PaymentMethodOption"
+          description: Options for Payment Method.
+        payment_method_transaction_id:
+          type: string
+          description: The unique transaction identifier for a Payment Attempt, assigned by the payment provider (card issuers or local payment method providers such as Google Pay, i DEAL, etc.).
+        provider_original_response_code:
+          type: string
+          description: The original response code from the payment method provider (or issuer for card).
+        provider_original_response_description:
+          type: string
+          description: Human-readable description of `provider_original_response_code`, describing the reason returned by the issuer.
+        provider_transaction_id:
+          type: string
+          description: |-
+            Deprecated.  
+              
+            Use `payment_method_transaction_id` instead.
+        refunded_amount:
+          type: number
+          description: Refunded amount.
+        settle_via:
+          type: string
+          description: |-
+            Through which channel the merchant will get this payment settled. Possible values are `airwallex`, `paypal`, `amex`. 
+
+            If `airwallex` is returned, this payment will be settled to merchant's Airwallex wallet, otherwise it will be settled externally.
+        status:
+          type: string
+          description: |
+            
+            - **RECEIVED**: The Payment Attempt has been created upon request.
+            - **AUTHENTICATION_REDIRECTED**: The Payment Attempt is waiting for further customer action of authentication, e.g. 3DS verification and QR code scan.
+            - **PENDING_AUTHORIZATION**: The Payment Attempt authorization request has been accepted and is pending the final result from the provider.
+            - **AUTHORIZED**: The Payment Attempt was successfully authorized. It will either be automatically captured or require a manual capture to finalize the payment. Please be aware that capturing the payment is not possible if the Payment Intent status is **PENDING_REVIEW**.
+            - **CAPTURE_REQUESTED**: The Payment Attempt has been successfully requested for capture. The payment is complete.
+            - **EXPIRED**: The Payment Attempt expired after the allowed payment time. Please create a new Payment Attempt to retry.
+            - **CANCELLED**: The Payment Attempt has been cancelled. The previously authorized amount (if any) will be returned to the customer.
+            - **FAILED**: The Payment Attempt has failed. Please create a new Payment Attempt to retry.
+            - **SETTLED**: Airwallex has received the settlement from the provider. We will settle the funds in your wallet.
+            - **PAID**: Airwallex has settled the funds in your wallet.
+        terminal_id:
+          type: string
+          description: Airwallex terminal unique identifier used to process the payment attempt.
+        updated_at:
+          type: string
+          format: date-time
+          description: Last time at which this Payment Attempt was updated or operated on.
+      description: Latest Payment Attempt that was created under the Payment Intent.
+    PaymentIntentSingle:
+      type: object
+      properties:
+        additional_info:
+          $ref: "#/components/schemas/Payment_Acceptance_AdditionalInfo"
+          description: Additional info for the transaction.
+        amount:
+          type: number
+          description: Payment amount. This is the order amount you would like to charge your customer.
+        cancellation_reason:
+          type: string
+          description: Reason for cancelling the Payment Intent. Only present when the Payment Intent was successfully cancelled, i.e. status is `CANCELLED`.
+        cancelled_at:
+          type: string
+          format: date-time
+          description: Last time at which this Payment Intent was cancelled. Only present when the Payment Intent was successfully cancelled, i.e. status is `CANCELLED`.
+        captured_amount:
+          type: number
+          description: Amount that captured from this Payment Intent.
+        client_secret:
+          type: string
+          description: |-
+            Payment Intent's client secret for browser or app. Returned by Payment Intent create API or Payment Intent retrieve API 
+
+            The provided client_secret is valid for 60 minutes.
+        connected_account_id:
+          type: string
+          description: Account identifier of the connected account.
+        conversion_quote_id:
+          type: string
+          description: The unique identifier of the conversion quote applied to the intent.
+        created_at:
+          type: string
+          format: date-time
+          description: Time at which this Payment Intent was created.
+        currency:
+          type: string
+          description: Amount currency.
+        customer:
+          $ref: "#/components/schemas/CustomerDetails"
+          description: "The details of the customer who is making a business payment for this Payment Intent, in which case it's not desired to create a Customer API resource. "
+        customer_id:
+          type: string
+          description: The unique identifier of the Customer who is paying for this Payment Intent.
+        descriptor:
+          type: string
+          description: Descriptor that will be displayed to the customer.
+        funds_split_data:
+          type: array
+          description: The data that will create funds splits automatically after the Payment Intent succeeds.
+          items:
+            $ref: "#/components/schemas/FundsSplitData"
+        id:
+          type: string
+          description: Unique identifier for the Payment Intent.
+        invoice_id:
+          type: string
+          description: Invoice unique identifier.
+        latest_payment_attempt:
+          $ref: "#/components/schemas/PaymentAttempt"
+          description: Latest Payment Attempt that was created under the Payment Intent.
+        merchant_category_code:
+          type: string
+          description: Four-digit code to categorize the business or service. This field is only applicable for approved merchants to specify an alternative category code.
+        merchant_order_id:
+          type: string
+          description: The order unique identifier created in merchant's order system that corresponds to this Payment Intent.
+        merchant_website_url:
+          type: string
+          description: URL of the merchant's website where the customer is completing the transaction.
+        metadata:
+          type: object
+          description: A set of key-value pairs that you can attach to this Payment Intent. You can specify up to 50 keys with key names up to 50 characters long and values up to 500 characters long.
+          additionalProperties:
+            type: string
+        next_action:
+          $ref: "#/components/schemas/Payment_Acceptance_NextAction"
+          description: Next action for merchant.
+        order:
+          $ref: "#/components/schemas/Payment_Acceptance_PurchaseOrder"
+          description: Purchase order related to this Payment Intent.
+        payment_consent:
+          $ref: "#/components/schemas/PaymentConsentOptions"
+          description: The associated **Payment Consent** to set up along with the Payment Intent.
+        payment_consent_id:
+          type: string
+          description: Unique identifier of the Payment Consent related to this Payment Intent.
+        payment_link_id:
+          type: string
+          description: Payment Link unique identifier (if this intent was created by Payment Link).
+        payment_method_options:
+          $ref: "#/components/schemas/PaymentMethodOptionsForCreate"
+          description: Options for Payment Method.
+        request_id:
+          type: string
+          description: Unique request identifier specified by the merchant in the last operation.
+        return_url:
+          type: string
+          description: The web page URL or application scheme URI to redirect the customer after payment authentication.
+        risk_control_options:
+          $ref: "#/components/schemas/RiskControlOptions"
+          description: Risk Control Options.
+        status:
+          type: string
+          description: |
+            Please note that this list of statuses is not exhaustive, you should be prepared to handle intent statuses beyond those explicitly mentioned.
+
+            - **REQUIRES_PAYMENT_METHOD**: The Payment Intent is waiting for the [confirm](/docs/api/payments/payment_intents/confirm) request.
+              - This status is returned right after the Payment Intent is created or the previous Payment Attempt has failed or expired.
+            - **REQUIRES_CUSTOMER_ACTION**: The Payment Intent is waiting for further customer action of authentication, e.g. 3DS verification and QR code scan. Please check the `next_action`.
+            - **PENDING_REVIEW**: The Payment Intent was successfully authorized, but it is currently under review for risk compliance.
+            - **REQUIRES_CAPTURE**: The Payment Intent is waiting for your [capture](/docs/api/payments/payment_intents/capture) to complete the payment.
+            - **PENDING**: The Payment Intent is pending the final result from the provider. No further action is required.
+            - **SUCCEEDED**: The Payment Intent has succeeded. The payment is complete.
+            - **CANCELLED**: The Payment Intent has been canceled by your [request](/docs/api/payments/payment_intents/cancel). The payment is closed.
+        triggered_by:
+          type: string
+          description: |
+            Indicates who initiated the payment — the `merchant` or the `customer`.
+            - `merchant`: The payment is initiated by the merchant to collect a subsequent payment where the customer is not in session.
+            - `customer`: The payment is initiated by the customer using stored payment method details. 
+        updated_at:
+          type: string
+          format: date-time
+          description: Last time at which this Payment Intent was updated or operated on.
     ApplePayRegisteredDomains:
       type: object
       properties:
@@ -94561,6 +95184,40 @@ components:
         narvesen:
           $ref: "#/components/schemas/Narvesen"
           description: Narvesen information.
+        octopus:
+          type: object
+          description: Octopus payment method details. Returned for a successful Octopus transaction.
+          properties:
+            card_number:
+              type: string
+              description: The identification number of the Octopus card/product. Returned when `payment_type` is `card`.
+            channel:
+              type: string
+              description: "Payment channel. Default: `ecom`."
+              enum:
+                - pos
+                - ecom
+              x-enumDescriptions:
+                pos: A point-of-sale (POS) transaction.
+                ecom: An online e-commerce transaction.
+            payment_type:
+              type: string
+              description: The Octopus payment type used.
+              enum:
+                - card
+                - wallet
+              x-enumDescriptions:
+                card: Paid with an Octopus card.
+                wallet: Paid with the Octopus app.
+            provider_merchant_id:
+              type: string
+              description: The Octopus merchant ID (MID).
+            remaining_balance:
+              type: number
+              description: Remaining balance on the Octopus card after the payment, in HKD.
+            wallet_number:
+              type: string
+              description: Identification number of the Octopus Wallet. Returned when `payment_type` is `wallet`.
         online_banking:
           $ref: "#/components/schemas/OnlineBanking"
           description: Online Banking information.
@@ -94673,109 +95330,6 @@ components:
           $ref: "#/components/schemas/CardOption"
           description: The Payment Method options for card.
       description: Options for Payment Method.
-    PaymentAttempt:
-      type: object
-      properties:
-        acquirer_reference_number:
-          type: string
-          description: Acquirer reference number of the card payment. Will be populated after the payment attempt has transitioned to the `CAPTURE_REQUESTED` or `SETTLED` status.
-        agentic_payment_data:
-          $ref: "#/components/schemas/AgenticPaymentDataResponse"
-        amount:
-          type: number
-          description: Amount of the Payment Attempt.
-        authentication_data:
-          $ref: "#/components/schemas/AuthenticationData"
-          description: Authentication data which contains AVS result, CVC result, three domain secure result and fraud evaluation result.
-        authorization_code:
-          type: string
-          description: Authorization response code from issuer when the payment is authorized successfully.
-        captured_amount:
-          type: number
-          description: Captured amount.
-        created_at:
-          type: string
-          format: date-time
-          description: Time at which this Payment Attempt was created.
-        currency:
-          type: string
-          description: Currency of the Payment Attempt.
-        dcc_data:
-          $ref: "#/components/schemas/Dcc"
-          description: Present when DCC amount is available and DCC currency is different from Payment Intent currency. DCC could be conducted either by third party or Airwallex when using Airwallex DCC product.
-        failure_code:
-          type: string
-          description: Payment Attempt failure code. One of `authentication_failed`, `capture_failed`, `authorization_failed`, `provider_unavailable`, `system_unavailable`, `fraud_rejected`.
-        failure_details:
-          $ref: "#/components/schemas/Payment_Acceptance_FailureDetails"
-          description: Failure details. Only applicable when status is FAILED.
-        id:
-          type: string
-          description: Unique identifier for the Payment Attempt.
-        merchant_advice_code:
-          type: string
-          description: An advice code from issuer to provide more details about the payment. It can be useful when implementing a retry logic for declined payments.
-        merchant_order_id:
-          type: string
-          description: Merchant order unique identifier of the Payment Attempt.
-        payment_consent_id:
-          type: string
-          description: Payment Consent unique identifier of the Payment Attempt.
-        payment_intent_id:
-          type: string
-          description: Payment Intent unique identifier of the Payment Attempt.
-        payment_method:
-          $ref: "#/components/schemas/AttemptPaymentMethodDetail"
-          description: Payment Method used by the Payment Attempt.
-        payment_method_options:
-          $ref: "#/components/schemas/PaymentMethodOption"
-          description: Options for Payment Method.
-        payment_method_transaction_id:
-          type: string
-          description: The unique transaction identifier for a Payment Attempt, assigned by the payment provider (card issuers or local payment method providers such as Google Pay, i DEAL, etc.).
-        provider_original_response_code:
-          type: string
-          description: The original response code from the payment method provider (or issuer for card).
-        provider_original_response_description:
-          type: string
-          description: Human-readable description of `provider_original_response_code`, describing the reason returned by the issuer.
-        provider_transaction_id:
-          type: string
-          description: |-
-            Deprecated.  
-              
-            Use `payment_method_transaction_id` instead.
-        refunded_amount:
-          type: number
-          description: Refunded amount.
-        settle_via:
-          type: string
-          description: |-
-            Through which channel the merchant will get this payment settled. Possible values are `airwallex`, `paypal`, `amex`. 
-
-            If `airwallex` is returned, this payment will be settled to merchant's Airwallex wallet, otherwise it will be settled externally.
-        status:
-          type: string
-          description: |
-            
-            - **RECEIVED**: The Payment Attempt has been created upon request.
-            - **AUTHENTICATION_REDIRECTED**: The Payment Attempt is waiting for further customer action of authentication, e.g. 3DS verification and QR code scan.
-            - **PENDING_AUTHORIZATION**: The Payment Attempt authorization request has been accepted and is pending the final result from the provider.
-            - **AUTHORIZED**: The Payment Attempt was successfully authorized. It will either be automatically captured or require a manual capture to finalize the payment. Please be aware that capturing the payment is not possible if the Payment Intent status is **PENDING_REVIEW**.
-            - **CAPTURE_REQUESTED**: The Payment Attempt has been successfully requested for capture. The payment is complete.
-            - **EXPIRED**: The Payment Attempt expired after the allowed payment time. Please create a new Payment Attempt to retry.
-            - **CANCELLED**: The Payment Attempt has been cancelled. The previously authorized amount (if any) will be returned to the customer.
-            - **FAILED**: The Payment Attempt has failed. Please create a new Payment Attempt to retry.
-            - **SETTLED**: Airwallex has received the settlement from the provider. We will settle the funds in your wallet.
-            - **PAID**: Airwallex has settled the funds in your wallet.
-        terminal_id:
-          type: string
-          description: Airwallex terminal unique identifier used to process the payment attempt.
-        updated_at:
-          type: string
-          format: date-time
-          description: Last time at which this Payment Attempt was updated or operated on.
-      description: Latest Payment Attempt that was created under the Payment Intent.
     FailureReason:
       type: object
       properties:
@@ -96665,131 +97219,6 @@ components:
           type: boolean
           description: Set it to 'true' if you want to use TRA exemption when create payment intent, only applicable when you skip risk processing.
       description: Risk Control Options.
-    PaymentIntentSingle:
-      type: object
-      properties:
-        additional_info:
-          $ref: "#/components/schemas/Payment_Acceptance_AdditionalInfo"
-          description: Additional info for the transaction.
-        amount:
-          type: number
-          description: Payment amount. This is the order amount you would like to charge your customer.
-        cancellation_reason:
-          type: string
-          description: Reason for cancelling the Payment Intent. Only present when the Payment Intent was successfully cancelled, i.e. status is `CANCELLED`.
-        cancelled_at:
-          type: string
-          format: date-time
-          description: Last time at which this Payment Intent was cancelled. Only present when the Payment Intent was successfully cancelled, i.e. status is `CANCELLED`.
-        captured_amount:
-          type: number
-          description: Amount that captured from this Payment Intent.
-        client_secret:
-          type: string
-          description: |-
-            Payment Intent's client secret for browser or app. Returned by Payment Intent create API or Payment Intent retrieve API 
-
-            The provided client_secret is valid for 60 minutes.
-        connected_account_id:
-          type: string
-          description: Account identifier of the connected account.
-        conversion_quote_id:
-          type: string
-          description: The unique identifier of the conversion quote applied to the intent.
-        created_at:
-          type: string
-          format: date-time
-          description: Time at which this Payment Intent was created.
-        currency:
-          type: string
-          description: Amount currency.
-        customer:
-          $ref: "#/components/schemas/CustomerDetails"
-          description: "The details of the customer who is making a business payment for this Payment Intent, in which case it's not desired to create a Customer API resource. "
-        customer_id:
-          type: string
-          description: The unique identifier of the Customer who is paying for this Payment Intent.
-        descriptor:
-          type: string
-          description: Descriptor that will be displayed to the customer.
-        funds_split_data:
-          type: array
-          description: The data that will create funds splits automatically after the Payment Intent succeeds.
-          items:
-            $ref: "#/components/schemas/FundsSplitData"
-        id:
-          type: string
-          description: Unique identifier for the Payment Intent.
-        invoice_id:
-          type: string
-          description: Invoice unique identifier.
-        latest_payment_attempt:
-          $ref: "#/components/schemas/PaymentAttempt"
-          description: Latest Payment Attempt that was created under the Payment Intent.
-        merchant_category_code:
-          type: string
-          description: Four-digit code to categorize the business or service. This field is only applicable for approved merchants to specify an alternative category code.
-        merchant_order_id:
-          type: string
-          description: The order unique identifier created in merchant's order system that corresponds to this Payment Intent.
-        merchant_website_url:
-          type: string
-          description: URL of the merchant's website where the customer is completing the transaction.
-        metadata:
-          type: object
-          description: A set of key-value pairs that you can attach to this Payment Intent. You can specify up to 50 keys with key names up to 50 characters long and values up to 500 characters long.
-          additionalProperties:
-            type: string
-        next_action:
-          $ref: "#/components/schemas/Payment_Acceptance_NextAction"
-          description: Next action for merchant.
-        order:
-          $ref: "#/components/schemas/Payment_Acceptance_PurchaseOrder"
-          description: Purchase order related to this Payment Intent.
-        payment_consent:
-          $ref: "#/components/schemas/PaymentConsentOptions"
-          description: The associated **Payment Consent** to set up along with the Payment Intent.
-        payment_consent_id:
-          type: string
-          description: Unique identifier of the Payment Consent related to this Payment Intent.
-        payment_link_id:
-          type: string
-          description: Payment Link unique identifier (if this intent was created by Payment Link).
-        payment_method_options:
-          $ref: "#/components/schemas/PaymentMethodOptionsForCreate"
-          description: Options for Payment Method.
-        request_id:
-          type: string
-          description: Unique request identifier specified by the merchant in the last operation.
-        return_url:
-          type: string
-          description: The web page URL or application scheme URI to redirect the customer after payment authentication.
-        risk_control_options:
-          $ref: "#/components/schemas/RiskControlOptions"
-          description: Risk Control Options.
-        status:
-          type: string
-          description: |
-            Please note that this list of statuses is not exhaustive, you should be prepared to handle intent statuses beyond those explicitly mentioned.
-
-            - **REQUIRES_PAYMENT_METHOD**: The Payment Intent is waiting for the [confirm](/docs/api/payments/payment_intents/confirm) request.
-              - This status is returned right after the Payment Intent is created or the previous Payment Attempt has failed or expired.
-            - **REQUIRES_CUSTOMER_ACTION**: The Payment Intent is waiting for further customer action of authentication, e.g. 3DS verification and QR code scan. Please check the `next_action`.
-            - **PENDING_REVIEW**: The Payment Intent was successfully authorized, but it is currently under review for risk compliance.
-            - **REQUIRES_CAPTURE**: The Payment Intent is waiting for your [capture](/docs/api/payments/payment_intents/capture) to complete the payment.
-            - **PENDING**: The Payment Intent is pending the final result from the provider. No further action is required.
-            - **SUCCEEDED**: The Payment Intent has succeeded. The payment is complete.
-            - **CANCELLED**: The Payment Intent has been canceled by your [request](/docs/api/payments/payment_intents/cancel). The payment is closed.
-        triggered_by:
-          type: string
-          description: |
-            Indicates who initiated the payment — the `merchant` or the `customer`.
-            - `merchant`: The payment is initiated by the merchant to collect a subsequent payment where the customer is not in session.
-            - `customer`: The payment is initiated by the customer using stored payment method details. 
-        updated_at:
-          type: string
-          format: date-time
-          description: Last time at which this Payment Intent was updated or operated on.
     AgenticPaymentData:
       type: object
       description: Agentic payment data for agent-initiated payments.
@@ -99841,6 +100270,75 @@ components:
               - DIRECTOR
               - LEGAL_REPRESENTATIVE
               - SIGNATORY
+    AccountBusinessPersonDetail:
+      type: object
+      properties:
+        attachments:
+          $ref: "#/components/schemas/BusinessPersonDocumentation"
+          description: Reference to uploaded business person document. (For file upload instructions, refer to 'File Service API'.).
+        date_of_birth:
+          type: string
+          format: date
+          description: Birth date of the business person in YYYY-MM-DD format. Required for US accounts.
+        email:
+          type: string
+          description: "Email of the business person. Note: this field may not be visible in the embedded KYC component for all regions."
+        first_name:
+          type: string
+          description: "**Required for submit.** First name of the business person. 1–250 characters."
+        first_name_english:
+          type: string
+          description: First name of the business person (in ASCII characters only, e.g. romanization of non-Latin characters). Required if first_name contains non-ASCII characters.
+        identifications:
+          $ref: "#/components/schemas/BusinessIdentifications"
+          description: Details of the business person for identity verification, such as a passport, driver's license, or other government-issued unique identifier card. Required for all persons except director-only persons in AU/NZ, or when deferred identity verification is enabled.
+        job_title:
+          type: string
+          description: Job title of the business person within the business.
+        last_name:
+          type: string
+          description: "**Required for submit.** Last name of the business person. 1–250 characters."
+        last_name_english:
+          type: string
+          description: Last name of the business person (in ASCII characters only, e.g. romanization of non-Latin characters). Required if last_name contains non-ASCII characters.
+        live_selfie_file_id:
+          type: string
+          description: File id for live-photo of the individual.
+        middle_name:
+          type: string
+          description: Middle name of the business person.
+        middle_name_english:
+          type: string
+          description: Middle name of the business person (in ASCII characters only, e.g. romanization of non-Latin characters). Required if middle_name contains non-ASCII characters.
+        nationality:
+          type: string
+          description: Nationality of the business person. (2-letter ISO 3166-2 country code) Required for all persons except director-only persons in AU/NZ.
+        person_id:
+          type: string
+          description: Read-only. Unique Id of this person. Returned in responses after the person is created. Include this field when updating existing persons (API version 2023-06-01+) to update the correct record; omitting it creates a new person.
+          readOnly: true
+        phone_number:
+          type: string
+          description: "A valid phone number for the business person. Note: this field may not be visible in the embedded KYC component for all regions."
+        residential_address:
+          $ref: "#/components/schemas/Embedded_Finance_Address"
+          description: Residential address of the business person. Required for all persons except director-only persons in AU/NZ.
+        roles:
+          type: array
+          description: "**Required for submit.** Roles of the business person. At least one role must be specified. Allowed values: `AUTHORISED_PERSON`, `BENEFICIAL_OWNER`, `CONTROLLING_PERSON`, `DIRECTOR`, `LEGAL_REPRESENTATIVE`, `SIGNATORY`. A maximum of one person can hold AUTHORISED_PERSON, CONTROLLING_PERSON, or LEGAL_REPRESENTATIVE. The order is not guaranteed in response."
+          items:
+            type: string
+            enum:
+              - AUTHORISED_PERSON
+              - BENEFICIAL_OWNER
+              - CONTROLLING_PERSON
+              - DIRECTOR
+              - LEGAL_REPRESENTATIVE
+              - SIGNATORY
+        ownership_percentage:
+          type: number
+          description: Direct or indirect beneficial ownership percentage. Optional and nullable; only applicable to persons with the BENEFICIAL_OWNER role. Accepts a JSON number greater than 0 and up to 100, with at most two decimal places. Responses preserve stored precision. Total ownership is validated only on submission and must not exceed 100, excluding omitted/null values.
+          example: 25.5
     TransactionVolume:
       type: object
       properties:
@@ -100612,7 +101110,7 @@ components:
 
             **Prefill behavior:** Data saved via this API is automatically prefilled in the embedded KYC component. For a person to appear in the KYC form, the `roles` field must be populated with at least one valid role. We recommend including `first_name`, `last_name`, and `roles` as the minimum payload for a visible, identifiable person entry.
           items:
-            $ref: "#/components/schemas/BusinessPersonDetail"
+            $ref: "#/components/schemas/AccountBusinessPersonDetail"
         individual_details:
           $ref: "#/components/schemas/IndividualDetails"
           description: Individual details including name, address, face photo, and documents.
@@ -109039,6 +109537,7 @@ x-tagGroups:
       - Issuing > Merchant Brands
       - Issuing > Transaction Disputes
       - Issuing > Transactions
+      - Issuing > Card Profiles
   - name: Payments
     tags:
       - Payment Acceptance > Reference Data
