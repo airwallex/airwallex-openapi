@@ -246,6 +246,36 @@
       "x-displayName": "Card Profiles"
     },
     {
+      "name": "Organization > Users",
+      "description": "The users in your organization, across their lifecycle from invitation through active, suspended, and removed. You can list and retrieve users, send, re-send, or cancel invitations, update their employment details, and suspend or unsuspend access.",
+      "x-badges": [
+        {
+          "name": "Beta"
+        }
+      ],
+      "x-displayName": "Users"
+    },
+    {
+      "name": "Organization > User Field Values",
+      "description": "Values for user fields, such as `department` or `location`, that you can assign to users. You can create, list, retrieve, update, and delete user field values.",
+      "x-badges": [
+        {
+          "name": "Beta"
+        }
+      ],
+      "x-displayName": "User Field Values"
+    },
+    {
+      "name": "Organization > Businesses",
+      "description": "The registered companies or branches your organization operates through that hold accounts and employ users. Read-only through this API — you can list active businesses and retrieve one by ID.",
+      "x-badges": [
+        {
+          "name": "Beta"
+        }
+      ],
+      "x-displayName": "Businesses"
+    },
+    {
       "name": "Payment Acceptance > Reference Data",
       "description": "All card schemes publish account range information which helps understand the product, issuer country code, issuer name etc. Hence, merchants can request account range data under a particular PAN thereby enabling business logic such as:\n\n-   Merchants query for BIN info using the PAN to get information about card type so that they can surcharge if the card used is commercial / credit or other cases.\n-   Merchants would like to know the brand and product information to run discounts and offers on the website. The cart amount will be dynamically updated to reflect the discounted price.\n-   Merchants query on the card details like country code to run some risk level checks at their side without depending on the acquirer. Merchants may not want to accept cards issued in a certain country, because sending this to the acquirer may cost them additional charges (gateway fee / authorization fee, etc.).",
       "x-displayName": "Reference Data"
@@ -3596,12 +3626,12 @@
                 "examples": {
                   "authorize-platform": {
                     "value": {
-                      "authorization_code": "Du7J_zbDL3epWNJ2wa7Merdz9yc_iuSOTZ8LXWYagNYH"
+                      "authorization_code": "{{AUTHORIZATION_CODE}}"
                     }
                   },
                   "authorize-connected-account": {
                     "value": {
-                      "authorization_code": "Du7J_zbDL3epWNJ2wa7Merdz9yc_iuSOTZ8LXWYagNYH"
+                      "authorization_code": "{{AUTHORIZATION_CODE}}"
                     }
                   }
                 }
@@ -3670,7 +3700,7 @@
               ]
             },
             "response_body": {
-              "authorization_code": "Du7J_zbDL3epWNJ2wa7Merdz9yc_iuSOTZ8LXWYagNYH"
+              "authorization_code": "{{AUTHORIZATION_CODE}}"
             }
           },
           {
@@ -3693,7 +3723,7 @@
               ]
             },
             "response_body": {
-              "authorization_code": "Du7J_zbDL3epWNJ2wa7Merdz9yc_iuSOTZ8LXWYagNYH"
+              "authorization_code": "{{AUTHORIZATION_CODE}}"
             }
           }
         ],
@@ -3775,13 +3805,13 @@
                 "examples": {
                   "default": {
                     "value": {
-                      "token": "eyJhbGciOiJSUzI1NiJ9.eyJpYXQiOjE2MjQwMDAwMDAsImV4cCI6MTYyNDAwMTgwMH0.example",
+                      "token": "{{ACCESS_TOKEN}}",
                       "expires_at": "2021-06-18T16:30:00+0000"
                     }
                   },
                   "default_for_account": {
                     "value": {
-                      "token": "eyJhbGciOiJSUzI1NiJ9.eyJpYXQiOjE2MjQwMDAwMDAsImV4cCI6MTYyNDAwMTgwMH0.example",
+                      "token": "{{ACCESS_TOKEN}}",
                       "expires_at": "2021-06-18T16:30:00+0000"
                     }
                   }
@@ -3819,7 +3849,7 @@
             "status_code": 201,
             "reason_phrase": "Created",
             "response_body": {
-              "token": "eyJhbGciOiJSUzI1NiJ9.eyJpYXQiOjE2MjQwMDAwMDAsImV4cCI6MTYyNDAwMTgwMH0.example",
+              "token": "{{ACCESS_TOKEN}}",
               "expires_at": "2021-06-18T16:30:00+0000"
             }
           },
@@ -3836,7 +3866,7 @@
             "status_code": 201,
             "reason_phrase": "Created",
             "response_body": {
-              "token": "eyJhbGciOiJSUzI1NiJ9.eyJpYXQiOjE2MjQwMDAwMDAsImV4cCI6MTYyNDAwMTgwMH0.example",
+              "token": "{{ACCESS_TOKEN}}",
               "expires_at": "2021-06-18T16:30:00+0000"
             }
           }
@@ -4511,7 +4541,7 @@
                   },
                   "linked_payment_account_id": {
                     "type": "string",
-                    "description": "ID of the linked payment account to collect payment. You can find this ID in the Airwallex web app > Settings > Account details, within the Account Information section. Required if you have more than 1 payment account in your organisation."
+                    "description": "Unique identifier of the linked payment account used to collect the payment. You can find this ID in the Airwallex web app under Settings > Account details > Account Information. Required if your organization has more than one payment account."
                   },
                   "locale": {
                     "type": "string",
@@ -11257,7 +11287,7 @@
                   },
                   "linked_payment_account_id": {
                     "type": "string",
-                    "description": "ID of the linked payment account to collect payment. You can find this ID in the Airwallex web app > Settings > Account details, within the Account Information section. If `collection_method` is `CHARGE_ON_CHECKOUT` and your organisation has only one payment account, it will be automatically populated with that account by default."
+                    "description": "Unique identifier of the linked payment account used to collect the payment. You can find this ID in the Airwallex web app under Settings > Account details > Account Information. If `collection_method` is `CHARGE_ON_CHECKOUT` and your organization has only one payment account, it will be automatically populated with that account by default."
                   },
                   "memo": {
                     "maxLength": 500,
@@ -15116,7 +15146,7 @@
                   },
                   "linked_payment_account_id": {
                     "type": "string",
-                    "description": "ID of the linked payment account to collect payment. You can find this ID in the Airwallex web app > Settings > Account details, within the Account Information section. Required if `collection_method` is `CHARGE_ON_CHECKOUT` when the invoice is finalized."
+                    "description": "Unique identifier of the linked payment account used to collect the payment. You can find this ID in the Airwallex web app under Settings > Account details > Account Information. Required if `collection_method` is `CHARGE_ON_CHECKOUT` when the invoice is finalized."
                   },
                   "memo": {
                     "type": "string",
@@ -17305,7 +17335,7 @@
                   },
                   "linked_payment_account_id": {
                     "type": "string",
-                    "description": "ID of the linked payment account to collect payment. You can find this ID in the Airwallex web app > Settings > Account details, within the Account Information section. Required if you have more than 1 payment account in your organisation."
+                    "description": "Unique identifier of the linked payment account used to collect the payment. You can find this ID in the Airwallex web app under Settings > Account details > Account Information. Required if your organization has more than one payment account."
                   },
                   "metadata": {
                     "type": "object",
@@ -19820,7 +19850,7 @@
                   },
                   "linked_payment_account_id": {
                     "type": "string",
-                    "description": "ID of the linked payment account to collect payment. You can find this ID in the Airwallex web app > Settings > Account details, within the Account Information section. Required if `collection_method` is `CHARGE_ON_CHECKOUT` and if you have more than 1 payment account in your organisation."
+                    "description": "Unique identifier of the linked payment account used to collect the payment. You can find this ID in the Airwallex web app under Settings > Account details > Account Information. Required if `collection_method` is `CHARGE_ON_CHECKOUT` and your organization has more than one payment account."
                   },
                   "metadata": {
                     "type": "object",
@@ -21481,6 +21511,48 @@
                     "type": "string",
                     "description": "Time when the subscription is scheduled to end.\n\n The subscription will continue indefinitely if `duration`, `remaining_duration` and `ends_at` are all null in the update request."
                   },
+                  "immediate_charge_options": {
+                    "type": "object",
+                    "description": "Applicable only when `billing_action` is `IMMEDIATE_CHARGE_AND_KEEP_CYCLE` or `IMMEDIATE_CHARGE_AND_RESET_CYCLE`, and the subscription update results in a change to the amount charged.",
+                    "properties": {
+                      "payment_behavior": {
+                        "type": "string",
+                        "description": "Controls whether this subscription update requires successful payment. Applicable when `collection_method` is `AUTO_CHARGE`. Defaults to `ALLOW_UNPAID`.",
+                        "default": "ALLOW_UNPAID",
+                        "enum": [
+                          "ALLOW_UNPAID",
+                          "ERROR_IF_UNPAID"
+                        ],
+                        "x-enumDescriptions": {
+                          "ALLOW_UNPAID": "Applies the update regardless of the immediate invoice’s payment status. If an immediate invoice is generated and its payment fails, the Subscription moves to `UNPAID`.",
+                          "ERROR_IF_UNPAID": "The update fails with an error if payment for the immediate invoice does not succeed. The Subscription is left unchanged and no invoice is created."
+                        }
+                      },
+                      "collection_method": {
+                        "type": "string",
+                        "description": "Specifies how payment is collected from the customer. Defaults to Subscription's `collection_method` if omitted. This does not change the `collection_method` for the subscription at each billing period.",
+                        "enum": [
+                          "AUTO_CHARGE",
+                          "CHARGE_ON_CHECKOUT",
+                          "OUT_OF_BAND"
+                        ],
+                        "x-enumDescriptions": {
+                          "AUTO_CHARGE": "Automatically charges the customer's saved Payment Source.",
+                          "CHARGE_ON_CHECKOUT": "Collects payment through a digital invoice link. Requires a `linked_payment_account_id` for an account with Airwallex Payments activated.",
+                          "OUT_OF_BAND": "Collects payment outside Airwallex Billing. Manually mark the invoice as paid after confirming receipt of funds."
+                        }
+                      },
+                      "payment_source_id": {
+                        "type": "string",
+                        "description": "Unique identifier of the Payment Source to pay for the immediate invoice. Only applicable when the effective `collection_method` is `AUTO_CHARGE`. Defaults to Subscription's `payment_source_id` if omitted. This does not change the `payment_source_id` used to pay for the subscription at each billing period."
+                      }
+                    },
+                    "example": {
+                      "payment_behavior": "ERROR_IF_UNPAID",
+                      "collection_method": "AUTO_CHARGE",
+                      "payment_source_id": "psrc_d3Ds20ae5VihKs092"
+                    }
+                  },
                   "items": {
                     "type": "array",
                     "description": "List of Subscription Items to be added, updated, or deleted. It may trigger credit and proration when the subscription status is `ACTIVE`. If an existing item is not included in the list, it remains unchanged. You may add 100 items at a time.",
@@ -21614,7 +21686,7 @@
                   },
                   "linked_payment_account_id": {
                     "type": "string",
-                    "description": "ID of the linked payment account to collect payment. You can find this ID in the Airwallex web app > Settings > Account details, within the Account Information section."
+                    "description": "Unique identifier of the linked payment account used to collect the payment. You can find this ID in the Airwallex web app under Settings > Account details > Account Information."
                   },
                   "metadata": {
                     "type": "object",
@@ -33841,6 +33913,7 @@
             }
           }
         },
+        "deprecated": true,
         "x-examples": [
           {
             "key": "default",
@@ -33867,7 +33940,12 @@
         ],
         "x-oauthSupported": true,
         "x-oboSupported": true,
-        "x-resourceLevel": "account"
+        "x-resourceLevel": "account",
+        "x-badges": [
+          {
+            "name": "Deprecated"
+          }
+        ]
       }
     },
     "/api/v1/finance/financial_reports/{id}": {
@@ -40907,7 +40985,7 @@
                         "created_at": "2018-03-22T16:08:02+00:00",
                         "default_action": "DECLINED",
                         "enabled": true,
-                        "shared_secret": "50qJEcIBT36Fg5DU1pxV1HSAcTPDA8etZnb5fYObi70BcCT52q19PFxyfkXd",
+                        "shared_secret": "{{SHARED_SECRET}}",
                         "updated_at": "2018-03-22T16:08:02+00:00",
                         "url": "https://your.domain/remote-auth"
                       },
@@ -40918,7 +40996,7 @@
                             "path": "/echo"
                           }
                         ],
-                        "shared_secret": "50qJEcIBT36Fg5DU1pxV1HSAcTPDA8etZnb5fYObi70BcCT52q19PFxyfkXd",
+                        "shared_secret": "{{SHARED_SECRET}}",
                         "url": "https://your.domain"
                       },
                       "remote_provisioning_config": {
@@ -40990,7 +41068,7 @@
                 "created_at": "2018-03-22T16:08:02+00:00",
                 "default_action": "DECLINED",
                 "enabled": true,
-                "shared_secret": "50qJEcIBT36Fg5DU1pxV1HSAcTPDA8etZnb5fYObi70BcCT52q19PFxyfkXd",
+                "shared_secret": "{{SHARED_SECRET}}",
                 "updated_at": "2018-03-22T16:08:02+00:00",
                 "url": "https://your.domain/remote-auth"
               },
@@ -41001,7 +41079,7 @@
                     "path": "/echo"
                   }
                 ],
-                "shared_secret": "50qJEcIBT36Fg5DU1pxV1HSAcTPDA8etZnb5fYObi70BcCT52q19PFxyfkXd",
+                "shared_secret": "{{SHARED_SECRET}}",
                 "url": "https://your.domain"
               },
               "remote_provisioning_config": {
@@ -41155,7 +41233,7 @@
                           "path": "/echo"
                         }
                       ],
-                      "shared_secret": "50qJEcIBT36Fg5DU1pxV1HSAcTPDA8etZnb5fYObi70BcCT52q19PFxyfkXd",
+                      "shared_secret": "{{SHARED_SECRET}}",
                       "url": "https://your.domain"
                     },
                     "remote_provisioning_config": {
@@ -41197,7 +41275,7 @@
                         "created_at": "2018-03-22T16:08:02+00:00",
                         "default_action": "DECLINED",
                         "enabled": true,
-                        "shared_secret": "50qJEcIBT36Fg5DU1pxV1HSAcTPDA8etZnb5fYObi70BcCT52q19PFxyfkXd",
+                        "shared_secret": "{{SHARED_SECRET}}",
                         "updated_at": "2018-03-22T16:08:02+00:00",
                         "url": "https://your.domain/remote-auth"
                       },
@@ -41208,7 +41286,7 @@
                             "path": "/echo"
                           }
                         ],
-                        "shared_secret": "50qJEcIBT36Fg5DU1pxV1HSAcTPDA8etZnb5fYObi70BcCT52q19PFxyfkXd",
+                        "shared_secret": "{{SHARED_SECRET}}",
                         "url": "https://your.domain"
                       },
                       "remote_provisioning_config": {
@@ -41280,7 +41358,7 @@
                     "path": "/echo"
                   }
                 ],
-                "shared_secret": "50qJEcIBT36Fg5DU1pxV1HSAcTPDA8etZnb5fYObi70BcCT52q19PFxyfkXd",
+                "shared_secret": "{{SHARED_SECRET}}",
                 "url": "https://your.domain"
               },
               "remote_provisioning_config": {
@@ -41305,7 +41383,7 @@
                 "created_at": "2018-03-22T16:08:02+00:00",
                 "default_action": "DECLINED",
                 "enabled": true,
-                "shared_secret": "50qJEcIBT36Fg5DU1pxV1HSAcTPDA8etZnb5fYObi70BcCT52q19PFxyfkXd",
+                "shared_secret": "{{SHARED_SECRET}}",
                 "updated_at": "2018-03-22T16:08:02+00:00",
                 "url": "https://your.domain/remote-auth"
               },
@@ -41316,7 +41394,7 @@
                     "path": "/echo"
                   }
                 ],
-                "shared_secret": "50qJEcIBT36Fg5DU1pxV1HSAcTPDA8etZnb5fYObi70BcCT52q19PFxyfkXd",
+                "shared_secret": "{{SHARED_SECRET}}",
                 "url": "https://your.domain"
               },
               "remote_provisioning_config": {
@@ -45336,7 +45414,7 @@
                       "last_name": "Doe",
                       "email": "john.doe@example.com",
                       "phone_number": "+1 1234567890",
-                      "client_secret": "eyJhbGciOiJIUzI1NiJ9.eyJpYXQiOjE3NDQwMTQ3MTAsImV4cCI6MTc0NDAxODMxMCwidHlwZSI6ImNsaWVudC1zZWNyZXQiLCJwYWRjIjoiSEsiLCJhY2NvdW50X2lkIjoiYjlkMmU0NTctOGEwNC00MDMzLWI3MTktZTJkOGNiZmQyZDY1IiwiY3VzdG9tZXJfaWQiOiJDVVMyMDI1MDMyMTAwMDEifQ.vonr_tnn7kA3GE3t9WCJoi5TjVnBu1rGnrwPeTTjU_I",
+                      "client_secret": "{{CLIENT_SECRET}}",
                       "created_at": "2021-01-31T06:57:10+00:00",
                       "updated_at": "2021-01-31T06:59:10+00:00"
                     }
@@ -45389,7 +45467,7 @@
               "last_name": "Doe",
               "email": "john.doe@example.com",
               "phone_number": "+1 1234567890",
-              "client_secret": "eyJhbGciOiJIUzI1NiJ9.eyJpYXQiOjE3NDQwMTQ3MTAsImV4cCI6MTc0NDAxODMxMCwidHlwZSI6ImNsaWVudC1zZWNyZXQiLCJwYWRjIjoiSEsiLCJhY2NvdW50X2lkIjoiYjlkMmU0NTctOGEwNC00MDMzLWI3MTktZTJkOGNiZmQyZDY1IiwiY3VzdG9tZXJfaWQiOiJDVVMyMDI1MDMyMTAwMDEifQ.vonr_tnn7kA3GE3t9WCJoi5TjVnBu1rGnrwPeTTjU_I",
+              "client_secret": "{{CLIENT_SECRET}}",
               "created_at": "2021-01-31T06:57:10+00:00",
               "updated_at": "2021-01-31T06:59:10+00:00"
             }
@@ -45445,7 +45523,7 @@
                 "examples": {
                   "default": {
                     "value": {
-                      "client_secret": "eyJhbGciOiJIUzI1NiJ9.eyJpYXQiOjE2NTk0OTM1NzUsImV4cCI6MTY1OTQ5NzE3NSwidHlwZSI6ImNsaWVudC1zZWNyZXQiLCJwYWRjIjoiU0ciLCJhY2NvdW50X2lkIjoiMGFjZTdkY2EtMzUzOC00NGUwLWI2OGEtYjQwYjY1MWIzMDE5IiwiaW50ZW50X2lkIjoiaW50X3Nnc3RiOXRic2djOG90bndlMGoiLCJidXNpbmVzc19uYW1lIjoiV2lzaGNvbSBTaGFuZ2hhaSJ9.rqKdwFjF4ba8h2hsbppBxkmAhCcPbSdl_YhC7J_i8so",
+                      "client_secret": "{{CLIENT_SECRET}}",
                       "expired_time": "2019-09-18T03:11:00+00:00"
                     }
                   }
@@ -45482,7 +45560,7 @@
             "status_code": 200,
             "reason_phrase": "OK",
             "response_body": {
-              "client_secret": "eyJhbGciOiJIUzI1NiJ9.eyJpYXQiOjE2NTk0OTM1NzUsImV4cCI6MTY1OTQ5NzE3NSwidHlwZSI6ImNsaWVudC1zZWNyZXQiLCJwYWRjIjoiU0ciLCJhY2NvdW50X2lkIjoiMGFjZTdkY2EtMzUzOC00NGUwLWI2OGEtYjQwYjY1MWIzMDE5IiwiaW50ZW50X2lkIjoiaW50X3Nnc3RiOXRic2djOG90bndlMGoiLCJidXNpbmVzc19uYW1lIjoiV2lzaGNvbSBTaGFuZ2hhaSJ9.rqKdwFjF4ba8h2hsbppBxkmAhCcPbSdl_YhC7J_i8so",
+              "client_secret": "{{CLIENT_SECRET}}",
               "expired_time": "2019-09-18T03:11:00+00:00"
             }
           }
@@ -45610,7 +45688,7 @@
                           "last_name": "Doe",
                           "email": "john.doe@example.com",
                           "phone_number": "+1 1234567890",
-                          "client_secret": "eyJhbGciOiJIUzI1NiJ9.eyJpYXQiOjE3NDQwMTQ3MTAsImV4cCI6MTc0NDAxODMxMCwidHlwZSI6ImNsaWVudC1zZWNyZXQiLCJwYWRjIjoiSEsiLCJhY2NvdW50X2lkIjoiYjlkMmU0NTctOGEwNC00MDMzLWI3MTktZTJkOGNiZmQyZDY1IiwiY3VzdG9tZXJfaWQiOiJDVVMyMDI1MDMyMTAwMDEifQ.vonr_tnn7kA3GE3t9WCJoi5TjVnBu1rGnrwPeTTjU_I",
+                          "client_secret": "{{CLIENT_SECRET}}",
                           "created_at": "2021-01-31T06:57:10+00:00",
                           "updated_at": "2021-01-31T06:59:10+00:00"
                         }
@@ -45664,7 +45742,7 @@
                   "last_name": "Doe",
                   "email": "john.doe@example.com",
                   "phone_number": "+1 1234567890",
-                  "client_secret": "eyJhbGciOiJIUzI1NiJ9.eyJpYXQiOjE3NDQwMTQ3MTAsImV4cCI6MTc0NDAxODMxMCwidHlwZSI6ImNsaWVudC1zZWNyZXQiLCJwYWRjIjoiSEsiLCJhY2NvdW50X2lkIjoiYjlkMmU0NTctOGEwNC00MDMzLWI3MTktZTJkOGNiZmQyZDY1IiwiY3VzdG9tZXJfaWQiOiJDVVMyMDI1MDMyMTAwMDEifQ.vonr_tnn7kA3GE3t9WCJoi5TjVnBu1rGnrwPeTTjU_I",
+                  "client_secret": "{{CLIENT_SECRET}}",
                   "created_at": "2021-01-31T06:57:10+00:00",
                   "updated_at": "2021-01-31T06:59:10+00:00"
                 }
@@ -45728,7 +45806,7 @@
                       "last_name": "Doe",
                       "email": "john.doe@example.com",
                       "phone_number": "+1 1234567890",
-                      "client_secret": "eyJhbGciOiJIUzI1NiJ9.eyJpYXQiOjE3NDQwMTQ3MTAsImV4cCI6MTc0NDAxODMxMCwidHlwZSI6ImNsaWVudC1zZWNyZXQiLCJwYWRjIjoiSEsiLCJhY2NvdW50X2lkIjoiYjlkMmU0NTctOGEwNC00MDMzLWI3MTktZTJkOGNiZmQyZDY1IiwiY3VzdG9tZXJfaWQiOiJDVVMyMDI1MDMyMTAwMDEifQ.vonr_tnn7kA3GE3t9WCJoi5TjVnBu1rGnrwPeTTjU_I",
+                      "client_secret": "{{CLIENT_SECRET}}",
                       "created_at": "2021-01-31T06:57:10+00:00",
                       "updated_at": "2021-01-31T06:59:10+00:00"
                     }
@@ -45772,7 +45850,7 @@
               "last_name": "Doe",
               "email": "john.doe@example.com",
               "phone_number": "+1 1234567890",
-              "client_secret": "eyJhbGciOiJIUzI1NiJ9.eyJpYXQiOjE3NDQwMTQ3MTAsImV4cCI6MTc0NDAxODMxMCwidHlwZSI6ImNsaWVudC1zZWNyZXQiLCJwYWRjIjoiSEsiLCJhY2NvdW50X2lkIjoiYjlkMmU0NTctOGEwNC00MDMzLWI3MTktZTJkOGNiZmQyZDY1IiwiY3VzdG9tZXJfaWQiOiJDVVMyMDI1MDMyMTAwMDEifQ.vonr_tnn7kA3GE3t9WCJoi5TjVnBu1rGnrwPeTTjU_I",
+              "client_secret": "{{CLIENT_SECRET}}",
               "created_at": "2021-01-31T06:57:10+00:00",
               "updated_at": "2021-01-31T06:59:10+00:00"
             }
@@ -45927,7 +46005,7 @@
                       "last_name": "Doe",
                       "email": "updated_john.doe@example.com",
                       "phone_number": "+1 1234567890",
-                      "client_secret": "eyJhbGciOiJIUzI1NiJ9.eyJpYXQiOjE3NDQwMTQ3MTAsImV4cCI6MTc0NDAxODMxMCwidHlwZSI6ImNsaWVudC1zZWNyZXQiLCJwYWRjIjoiSEsiLCJhY2NvdW50X2lkIjoiYjlkMmU0NTctOGEwNC00MDMzLWI3MTktZTJkOGNiZmQyZDY1IiwiY3VzdG9tZXJfaWQiOiJDVVMyMDI1MDMyMTAwMDEifQ.vonr_tnn7kA3GE3t9WCJoi5TjVnBu1rGnrwPeTTjU_I",
+                      "client_secret": "{{CLIENT_SECRET}}",
                       "created_at": "2021-01-31T06:57:10+00:00",
                       "updated_at": "2021-01-31T06:59:10+00:00"
                     }
@@ -45983,7 +46061,7 @@
               "last_name": "Doe",
               "email": "updated_john.doe@example.com",
               "phone_number": "+1 1234567890",
-              "client_secret": "eyJhbGciOiJIUzI1NiJ9.eyJpYXQiOjE3NDQwMTQ3MTAsImV4cCI6MTc0NDAxODMxMCwidHlwZSI6ImNsaWVudC1zZWNyZXQiLCJwYWRjIjoiSEsiLCJhY2NvdW50X2lkIjoiYjlkMmU0NTctOGEwNC00MDMzLWI3MTktZTJkOGNiZmQyZDY1IiwiY3VzdG9tZXJfaWQiOiJDVVMyMDI1MDMyMTAwMDEifQ.vonr_tnn7kA3GE3t9WCJoi5TjVnBu1rGnrwPeTTjU_I",
+              "client_secret": "{{CLIENT_SECRET}}",
               "created_at": "2021-01-31T06:57:10+00:00",
               "updated_at": "2021-01-31T06:59:10+00:00"
             }
@@ -48410,6 +48488,13 @@
                         "format": "int32",
                         "description": "The granularity per billing cycle. Required when payment_schedule.period_unit is WEEK, MONTH, or YEAR. (e.g. charge_day_per_billing_cycle= 5, payment_schedule.period_unit  = MONTH, payment_schedule.period = 1 if collect payment on the 5th of each month)."
                       },
+                      "billing_cycle_charge_month": {
+                        "type": "integer",
+                        "format": "int32",
+                        "minimum": 1,
+                        "maximum": 12,
+                        "description": "The month of the year to collect payment for an annual billing cycle, from `1` for January through `12` for December. Optional. Applies when `payment_schedule.period_unit` is `YEAR` and `merchant_trigger_reason` is `scheduled` or `installments`. For example, set `billing_cycle_charge_month` to `11` and `billing_cycle_charge_day` to `30` to collect payment on November 30 each year."
+                      },
                       "end_date": {
                         "type": "string",
                         "description": "End date to expect payment request."
@@ -48503,7 +48588,7 @@
                       "metadata": {
                         "subscriptionNumber": "2025040700000001"
                       },
-                      "client_secret": "eyJhbGciOiJIUzI1NiJ9.eyJpYXQiOjE3MzgzMDY2MzAsImV4cCI6MTczODMxMDIzMCwidHlwZSI6ImNsaWVudC1zZWNyZXQiLCJwYWRjIjoiSEsiLCJhY2NvdW50X2lkIjoiN2EwYzQ3YzctNzM0Zi00NzdmLTk1OWItMzIxNTQyNzgxYTgyIiwiY29uc2VudF9pZCI6ImNzdF9oa3Bkc2p6MXZnMHgxdXNjZGoiLCJjdXN0b21lcl9pZCI6ImN1c19oa3Bkc2p6NHZnMXgzdXNjZGoifQ.c8zs0QlpUy_NwWy_JsHqHSiRpbtpGnIVWNsVHsSvJQ0",
+                      "client_secret": "{{CLIENT_SECRET}}",
                       "created_at": "2021-08-31T06:57:15+00:00",
                       "updated_at": "2021-08-31T06:57:15+00:00"
                     }
@@ -48559,7 +48644,7 @@
               "metadata": {
                 "subscriptionNumber": "2025040700000001"
               },
-              "client_secret": "eyJhbGciOiJIUzI1NiJ9.eyJpYXQiOjE3MzgzMDY2MzAsImV4cCI6MTczODMxMDIzMCwidHlwZSI6ImNsaWVudC1zZWNyZXQiLCJwYWRjIjoiSEsiLCJhY2NvdW50X2lkIjoiN2EwYzQ3YzctNzM0Zi00NzdmLTk1OWItMzIxNTQyNzgxYTgyIiwiY29uc2VudF9pZCI6ImNzdF9oa3Bkc2p6MXZnMHgxdXNjZGoiLCJjdXN0b21lcl9pZCI6ImN1c19oa3Bkc2p6NHZnMXgzdXNjZGoifQ.c8zs0QlpUy_NwWy_JsHqHSiRpbtpGnIVWNsVHsSvJQ0",
+              "client_secret": "{{CLIENT_SECRET}}",
               "created_at": "2021-08-31T06:57:15+00:00",
               "updated_at": "2021-08-31T06:57:15+00:00"
             }
@@ -48945,7 +49030,7 @@
                           "status": "REQUIRES_CUSTOMER_ACTION",
                           "created_at": "2021-08-31T06:57:15+00:00",
                           "updated_at": "2021-08-31T06:57:15+00:00",
-                          "client_secret": "eyJhbGciOiJIUzI1NiJ9.eyJpYXQiOjE3MzgzMDY2MzAsImV4cCI6MTczODMxMDIzMCwidHlwZSI6ImNsaWVudC1zZWNyZXQiLCJwYWRjIjoiSEsiLCJhY2NvdW50X2lkIjoiN2EwYzQ3YzctNzM0Zi00NzdmLTk1OWItMzIxNTQyNzgxYTgyIiwiY29uc2VudF9pZCI6ImNzdF9oa3Bkc2p6MXZnMHgxdXNjZGoiLCJjdXN0b21lcl9pZCI6ImN1c19oa3Bkc2p6NHZnMXgzdXNjZGoifQ.c8zs0QlpUy_NwWy_JsHqHSiRpbtpGnIVWNsVHsSvJQ0"
+                          "client_secret": "{{CLIENT_SECRET}}"
                         }
                       ]
                     }
@@ -49002,7 +49087,7 @@
                   "status": "REQUIRES_CUSTOMER_ACTION",
                   "created_at": "2021-08-31T06:57:15+00:00",
                   "updated_at": "2021-08-31T06:57:15+00:00",
-                  "client_secret": "eyJhbGciOiJIUzI1NiJ9.eyJpYXQiOjE3MzgzMDY2MzAsImV4cCI6MTczODMxMDIzMCwidHlwZSI6ImNsaWVudC1zZWNyZXQiLCJwYWRjIjoiSEsiLCJhY2NvdW50X2lkIjoiN2EwYzQ3YzctNzM0Zi00NzdmLTk1OWItMzIxNTQyNzgxYTgyIiwiY29uc2VudF9pZCI6ImNzdF9oa3Bkc2p6MXZnMHgxdXNjZGoiLCJjdXN0b21lcl9pZCI6ImN1c19oa3Bkc2p6NHZnMXgzdXNjZGoifQ.c8zs0QlpUy_NwWy_JsHqHSiRpbtpGnIVWNsVHsSvJQ0"
+                  "client_secret": "{{CLIENT_SECRET}}"
                 }
               ]
             }
@@ -50902,7 +50987,7 @@
                       "metadata": {
                         "foo": "bar"
                       },
-                      "client_secret": "eyJhbGciOiJIUzI1NiJ9.eyJpYXQiOjE3MzgzMDY2MzAsImV4cCI6MTczODMxMDIzMCwidHlwZSI6ImNsaWVudC1zZWNyZXQiLCJwYWRjIjoiSEsiLCJhY2NvdW50X2lkIjoiN2EwYzQ3YzctNzM0Zi00NzdmLTk1OWItMzIxNTQyNzgxYTgyIiwiY29uc2VudF9pZCI6ImNzdF9oa3Bkc2p6MXZnMHgxdXNjZGoiLCJjdXN0b21lcl9pZCI6ImN1c19oa3Bkc2p6NHZnMXgzdXNjZGoifQ.c8zs0QlpUy_NwWy_JsHqHSiRpbtpGnIVWNsVHsSvJQ0",
+                      "client_secret": "{{CLIENT_SECRET}}",
                       "mandate": {
                         "type": "verify_micro_deposits",
                         "sepa_direct_debit": {
@@ -50971,7 +51056,7 @@
               "metadata": {
                 "foo": "bar"
               },
-              "client_secret": "eyJhbGciOiJIUzI1NiJ9.eyJpYXQiOjE3MzgzMDY2MzAsImV4cCI6MTczODMxMDIzMCwidHlwZSI6ImNsaWVudC1zZWNyZXQiLCJwYWRjIjoiSEsiLCJhY2NvdW50X2lkIjoiN2EwYzQ3YzctNzM0Zi00NzdmLTk1OWItMzIxNTQyNzgxYTgyIiwiY29uc2VudF9pZCI6ImNzdF9oa3Bkc2p6MXZnMHgxdXNjZGoiLCJjdXN0b21lcl9pZCI6ImN1c19oa3Bkc2p6NHZnMXgzdXNjZGoifQ.c8zs0QlpUy_NwWy_JsHqHSiRpbtpGnIVWNsVHsSvJQ0",
+              "client_secret": "{{CLIENT_SECRET}}",
               "mandate": {
                 "type": "verify_micro_deposits",
                 "sepa_direct_debit": {
@@ -53749,6 +53834,13 @@
                             "format": "int32",
                             "description": "The granularity per billing cycle. Required when payment_schedule.period_unit is WEEK, MONTH, or YEAR. (e.g. charge_day_per_billing_cycle= 5, payment_schedule.period_unit  = MONTH, payment_schedule.period = 1 if collect payment on the 5th of each month)."
                           },
+                          "billing_cycle_charge_month": {
+                            "type": "integer",
+                            "format": "int32",
+                            "minimum": 1,
+                            "maximum": 12,
+                            "description": "The month of the year to collect payment for an annual billing cycle, from `1` for January through `12` for December. Optional. Applies when `payment_schedule.period_unit` is `YEAR` and `merchant_trigger_reason` is `scheduled` or `installments`. For example, set `billing_cycle_charge_month` to `11` and `billing_cycle_charge_day` to `30` to collect payment on November 30 each year."
+                          },
                           "end_date": {
                             "type": "string",
                             "description": "End date to expect payment request."
@@ -53859,6 +53951,13 @@
                             "type": "integer",
                             "format": "int32",
                             "description": "The granularity per billing cycle. Required when payment_schedule.period_unit is WEEK, MONTH, or YEAR. (e.g. charge_day_per_billing_cycle= 5, payment_schedule.period_unit  = MONTH, payment_schedule.period = 1 if collect payment on the 5th of each month)."
+                          },
+                          "billing_cycle_charge_month": {
+                            "type": "integer",
+                            "format": "int32",
+                            "minimum": 1,
+                            "maximum": 12,
+                            "description": "The month of the year to collect payment for an annual billing cycle, from `1` for January through `12` for December. Optional. Applies when `payment_schedule.period_unit` is `YEAR` and `merchant_trigger_reason` is `scheduled` or `installments`. For example, set `billing_cycle_charge_month` to `11` and `billing_cycle_charge_day` to `30` to collect payment on November 30 each year."
                           },
                           "end_date": {
                             "type": "string",
@@ -56091,6 +56190,30 @@
                           "enable_funds_split": {
                             "type": "boolean",
                             "description": "Indicates whether funds split will be enabled for this WeChat Pay order."
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "smart_retry": {
+                    "type": "object",
+                    "description": "The configuration for asynchronous retries.",
+                    "properties": {
+                      "dunning": {
+                        "type": "object",
+                        "description": "The configuration for asynchronous smart dunning retries on merchant-initiated transactions. Requires a verified card `Payment Consent` with `next_triggered_by` set to `merchant`. Unsupported with `currency_switcher` or when a dunning process is already `ACTIVE` on the `Payment Intent`. Retries stop upon reaching a configured limit or receiving a non-retryable hard decline.",
+                        "properties": {
+                          "max_attempts": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 10,
+                            "description": "The maximum total number of retry authorization attempts permitted, excluding the initial failed payment attempt. Set a value between 1 and 10. Defaults to 6."
+                          },
+                          "expires_after_days": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 60,
+                            "description": "The maximum duration, in calendar days, from the initial failed payment attempt to the final retry attempt. Set a value between 1 and 60. Defaults to 30."
                           }
                         }
                       }
@@ -58694,6 +58817,13 @@
                             "format": "int32",
                             "description": "The granularity per billing cycle. Required when payment_schedule.period_unit is WEEK, MONTH, or YEAR. (e.g. charge_day_per_billing_cycle= 5, payment_schedule.period_unit  = MONTH, payment_schedule.period = 1 if collect payment on the 5th of each month)."
                           },
+                          "billing_cycle_charge_month": {
+                            "type": "integer",
+                            "format": "int32",
+                            "minimum": 1,
+                            "maximum": 12,
+                            "description": "The month of the year to collect payment for an annual billing cycle, from `1` for January through `12` for December. Optional. Applies when `payment_schedule.period_unit` is `YEAR` and `merchant_trigger_reason` is `scheduled` or `installments`. For example, set `billing_cycle_charge_month` to `11` and `billing_cycle_charge_day` to `30` to collect payment on November 30 each year."
+                          },
                           "end_date": {
                             "type": "string",
                             "description": "End date to expect payment request."
@@ -59172,6 +59302,13 @@
                             "type": "integer",
                             "format": "int32",
                             "description": "The granularity per billing cycle. Required when payment_schedule.period_unit is WEEK, MONTH, or YEAR. (e.g. charge_day_per_billing_cycle= 5, payment_schedule.period_unit  = MONTH, payment_schedule.period = 1 if collect payment on the 5th of each month)."
+                          },
+                          "billing_cycle_charge_month": {
+                            "type": "integer",
+                            "format": "int32",
+                            "minimum": 1,
+                            "maximum": 12,
+                            "description": "The month of the year to collect payment for an annual billing cycle, from `1` for January through `12` for December. Optional. Applies when `payment_schedule.period_unit` is `YEAR` and `merchant_trigger_reason` is `scheduled` or `installments`. For example, set `billing_cycle_charge_month` to `11` and `billing_cycle_charge_day` to `30` to collect payment on November 30 each year."
                           },
                           "end_date": {
                             "type": "string",
@@ -59687,6 +59824,38 @@
                             "type": "string",
                             "description": "A UTF-8 encoded, serialized JSON object with the keys specified."
                           },
+                          "external_three_ds": {
+                            "type": "object",
+                            "description": "Authentication data from an external 3D-Secure provider. Only applicable when Google Pay `PAN_ONLY` authentication method is used.",
+                            "properties": {
+                              "authentication_value": {
+                                "type": "string",
+                                "description": "Authentication value, will be used to provide proof of authentication for 3DS v2."
+                              },
+                              "ds_transaction_id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "description": "UUID assigned by the Directory Server to identify a single transaction for 3DS v2."
+                              },
+                              "eci": {
+                                "type": "string",
+                                "description": "Electronic Commerce Indicator provided by the ACS or DS to indicate the results of the attempt to authenticate the Cardholder."
+                              },
+                              "three_ds_exemption": {
+                                "type": "string",
+                                "description": "Add the SCA exemptions if your 3DS provider decides any exemptions are applicable. One of `TRA`, `LVP`, `ANONYMOUS`."
+                              },
+                              "three_ds_server_transaction_id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "description": "UUID assigned by the 3DS server to identify a single transaction for 3DS v2."
+                              },
+                              "version": {
+                                "type": "string",
+                                "description": "3DS version in the format major.minor.patch."
+                              }
+                            }
+                          },
                           "payment_data_type": {
                             "type": "string",
                             "description": "Type of the payment data details.  One of `tokenized_card` or `encrypted_payment_token`."
@@ -59866,7 +60035,7 @@
                           },
                           "three_ds_action": {
                             "type": "string",
-                            "description": "Set it to `FORCE_3DS` if you want to enforce 3DS with our 3DS provider. Set it to EXTERNAL_3DS if you want to use your own 3DS provider, in this case `payment_method_options.card.external_three_ds` should be provided in the confirm request. Set it to SKIP_3DS if you want to skip 3DS regardless of the risk score. `null` by default."
+                            "description": "Set to `FORCE_3DS` to enforce 3DS with Airwallex, `EXTERNAL_3DS` to use your own 3DS provider, or `SKIP_3DS` to skip 3DS regardless of the risk score. Defaults to `null`. To pass external 3DS data, use `payment_method.card.external_three_ds` for cards or `payment_method.googlepay.external_three_ds` for Google Pay with `PAN_ONLY`. If you create and confirm the intent in one request, include the data in this request. If you confirm separately, include it in the confirm request."
                           }
                         }
                       },
@@ -59949,7 +60118,7 @@
                       "metadata": {
                         "foo": "bar"
                       },
-                      "client_secret": "eyJhbGciOiJIUzI1NiJ9.eyJpYXQiOjE3MzgzMDY2MzAsImV4cCI6MTczODMxMDIzMCwidHlwZSI6ImNsaWVudC1zZWNyZXQiLCJwYWRjIjoiSEsiLCJhY2NvdW50X2lkIjoiN2EwYzQ3YzctNzM0Zi00NzdmLTk1OWItMzIxNTQyNzgxYTgyIiwiaW50ZW50X2lkIjoiaW50X2hrcGRza3o3dmcxeGM3dXNjZGoiLCJjdXN0b21lcl9pZCI6IjlmYWZjMmZiLTQyNjItNGZmOC1hMjA1LWQ2MGZiNDc4MWNiMCJ9.Rg1M2Vl0GDARU0rnTghenUVe9v1ix1IrSQOxQO7Zqyw",
+                      "client_secret": "{{CLIENT_SECRET}}",
                       "created_at": "2025-01-31T06:57:10+00:00",
                       "updated_at": "2025-01-31T06:57:10+00:00"
                     }
@@ -60010,7 +60179,7 @@
               "metadata": {
                 "foo": "bar"
               },
-              "client_secret": "eyJhbGciOiJIUzI1NiJ9.eyJpYXQiOjE3MzgzMDY2MzAsImV4cCI6MTczODMxMDIzMCwidHlwZSI6ImNsaWVudC1zZWNyZXQiLCJwYWRjIjoiSEsiLCJhY2NvdW50X2lkIjoiN2EwYzQ3YzctNzM0Zi00NzdmLTk1OWItMzIxNTQyNzgxYTgyIiwiaW50ZW50X2lkIjoiaW50X2hrcGRza3o3dmcxeGM3dXNjZGoiLCJjdXN0b21lcl9pZCI6IjlmYWZjMmZiLTQyNjItNGZmOC1hMjA1LWQ2MGZiNDc4MWNiMCJ9.Rg1M2Vl0GDARU0rnTghenUVe9v1ix1IrSQOxQO7Zqyw",
+              "client_secret": "{{CLIENT_SECRET}}",
               "created_at": "2025-01-31T06:57:10+00:00",
               "updated_at": "2025-01-31T06:57:10+00:00"
             }
@@ -60372,7 +60541,7 @@
                       "cancellation_reason": "Order cancelled",
                       "cancelled_at": "2019-09-18T03:11:00+00:00",
                       "captured_amount": 100,
-                      "client_secret": "eyJhbGciOiJIUzI1NiJ9.eyJpYXQiOjE2NTk0OTM1NzUsImV4cCI6MTY1OTQ5NzE3NSwidHlwZSI6ImNsaWVudC1zZWNyZXQiLCJwYWRjIjoiU0ciLCJhY2NvdW50X2lkIjoiMGFjZTdkY2EtMzUzOC00NGUwLWI2OGEtYjQwYjY1MWIzMDE5IiwiaW50ZW50X2lkIjoiaW50X3Nnc3RiOXRic2djOG90bndlMGoiLCJidXNpbmVzc19uYW1lIjoiV2lzaGNvbSBTaGFuZ2hhaSJ9.rqKdwFjF4ba8h2hsbppBxkmAhCcPbSdl_YhC7J_i8so",
+                      "client_secret": "{{CLIENT_SECRET}}",
                       "connected_account_id": "acct_dk_FmEGnOSeoCCg3RpmJBA",
                       "conversion_quote_id": "cvq_hkpd5k6pgfub1fyurc86",
                       "created_at": "2019-09-18T03:11:00+00:00",
@@ -61469,7 +61638,7 @@
               "cancellation_reason": "Order cancelled",
               "cancelled_at": "2019-09-18T03:11:00+00:00",
               "captured_amount": 100,
-              "client_secret": "eyJhbGciOiJIUzI1NiJ9.eyJpYXQiOjE2NTk0OTM1NzUsImV4cCI6MTY1OTQ5NzE3NSwidHlwZSI6ImNsaWVudC1zZWNyZXQiLCJwYWRjIjoiU0ciLCJhY2NvdW50X2lkIjoiMGFjZTdkY2EtMzUzOC00NGUwLWI2OGEtYjQwYjY1MWIzMDE5IiwiaW50ZW50X2lkIjoiaW50X3Nnc3RiOXRic2djOG90bndlMGoiLCJidXNpbmVzc19uYW1lIjoiV2lzaGNvbSBTaGFuZ2hhaSJ9.rqKdwFjF4ba8h2hsbppBxkmAhCcPbSdl_YhC7J_i8so",
+              "client_secret": "{{CLIENT_SECRET}}",
               "connected_account_id": "acct_dk_FmEGnOSeoCCg3RpmJBA",
               "conversion_quote_id": "cvq_hkpd5k6pgfub1fyurc86",
               "created_at": "2019-09-18T03:11:00+00:00",
@@ -69571,7 +69740,7 @@
                             "expiry_month": "10",
                             "expiry_year": "2033",
                             "number": "************1111",
-                            "token": "AKvN4TqxI04SNFZ+oYRXaECtDA=="
+                            "token": "{{CARD_TOKEN}}"
                           },
                           "company_name": "Complete Concrete Pty Ltd",
                           "date_of_birth": "1976-08-26",
@@ -69786,7 +69955,7 @@
                       "expiry_month": "10",
                       "expiry_year": "2033",
                       "number": "************1111",
-                      "token": "AKvN4TqxI04SNFZ+oYRXaECtDA=="
+                      "token": "{{CARD_TOKEN}}"
                     },
                     "company_name": "Complete Concrete Pty Ltd",
                     "date_of_birth": "1976-08-26",
@@ -70901,7 +71070,7 @@
                                 "expiry_month": "10",
                                 "expiry_year": "2033",
                                 "number": "************1111",
-                                "token": "AKvN4TqxI04SNFZ+oYRXaECtDA=="
+                                "token": "{{CARD_TOKEN}}"
                               },
                               "company_name": "Complete Concrete Pty Ltd",
                               "date_of_birth": "1976-08-26",
@@ -71090,7 +71259,7 @@
                         "expiry_month": "10",
                         "expiry_year": "2033",
                         "number": "************1111",
-                        "token": "AKvN4TqxI04SNFZ+oYRXaECtDA=="
+                        "token": "{{CARD_TOKEN}}"
                       },
                       "company_name": "Complete Concrete Pty Ltd",
                       "date_of_birth": "1976-08-26",
@@ -72134,7 +72303,7 @@
                         "expiry_month": "10",
                         "expiry_year": "2033",
                         "number": "************1111",
-                        "token": "AKvN4TqxI04SNFZ+oYRXaECtDA=="
+                        "token": "{{CARD_TOKEN}}"
                       },
                       "company_name": "Complete Concrete Pty Ltd",
                       "date_of_birth": "1976-08-26",
@@ -72234,7 +72403,7 @@
                           "expiry_month": "10",
                           "expiry_year": "2033",
                           "number": "************1111",
-                          "token": "AKvN4TqxI04SNFZ+oYRXaECtDA=="
+                          "token": "{{CARD_TOKEN}}"
                         },
                         "company_name": "Complete Concrete Pty Ltd",
                         "date_of_birth": "1976-08-26",
@@ -72383,7 +72552,7 @@
                   "expiry_month": "10",
                   "expiry_year": "2033",
                   "number": "************1111",
-                  "token": "AKvN4TqxI04SNFZ+oYRXaECtDA=="
+                  "token": "{{CARD_TOKEN}}"
                 },
                 "company_name": "Complete Concrete Pty Ltd",
                 "date_of_birth": "1976-08-26",
@@ -72466,7 +72635,7 @@
                   "expiry_month": "10",
                   "expiry_year": "2033",
                   "number": "************1111",
-                  "token": "AKvN4TqxI04SNFZ+oYRXaECtDA=="
+                  "token": "{{CARD_TOKEN}}"
                 },
                 "company_name": "Complete Concrete Pty Ltd",
                 "date_of_birth": "1976-08-26",
@@ -84813,7 +84982,7 @@
                               "expiry_month": "10",
                               "expiry_year": "2033",
                               "number": "************1111",
-                              "token": "AKvN4TqxI04SNFZ+oYRXaECtDA=="
+                              "token": "{{CARD_TOKEN}}"
                             },
                             "company_name": "Complete Concrete Pty Ltd",
                             "date_of_birth": "1976-08-26",
@@ -84935,7 +85104,7 @@
                       "expiry_month": "10",
                       "expiry_year": "2033",
                       "number": "************1111",
-                      "token": "AKvN4TqxI04SNFZ+oYRXaECtDA=="
+                      "token": "{{CARD_TOKEN}}"
                     },
                     "company_name": "Complete Concrete Pty Ltd",
                     "date_of_birth": "1976-08-26",
@@ -85271,7 +85440,7 @@
                           "expiry_month": "10",
                           "expiry_year": "2033",
                           "number": "************1111",
-                          "token": "AKvN4TqxI04SNFZ+oYRXaECtDA=="
+                          "token": "{{CARD_TOKEN}}"
                         },
                         "company_name": "Complete Concrete Pty Ltd",
                         "date_of_birth": "1976-08-26",
@@ -85392,7 +85561,7 @@
                   "expiry_month": "10",
                   "expiry_year": "2033",
                   "number": "************1111",
-                  "token": "AKvN4TqxI04SNFZ+oYRXaECtDA=="
+                  "token": "{{CARD_TOKEN}}"
                 },
                 "company_name": "Complete Concrete Pty Ltd",
                 "date_of_birth": "1976-08-26",
@@ -85883,7 +86052,7 @@
                         "expiry_month": "10",
                         "expiry_year": "2033",
                         "number": "************1111",
-                        "token": "AKvN4TqxI04SNFZ+oYRXaECtDA=="
+                        "token": "{{CARD_TOKEN}}"
                       },
                       "company_name": "Complete Concrete Pty Ltd",
                       "date_of_birth": "1976-08-26",
@@ -85983,7 +86152,7 @@
                           "expiry_month": "10",
                           "expiry_year": "2033",
                           "number": "************1111",
-                          "token": "AKvN4TqxI04SNFZ+oYRXaECtDA=="
+                          "token": "{{CARD_TOKEN}}"
                         },
                         "company_name": "Complete Concrete Pty Ltd",
                         "date_of_birth": "1976-08-26",
@@ -86128,7 +86297,7 @@
                   "expiry_month": "10",
                   "expiry_year": "2033",
                   "number": "************1111",
-                  "token": "AKvN4TqxI04SNFZ+oYRXaECtDA=="
+                  "token": "{{CARD_TOKEN}}"
                 },
                 "company_name": "Complete Concrete Pty Ltd",
                 "date_of_birth": "1976-08-26",
@@ -86211,7 +86380,7 @@
                   "expiry_month": "10",
                   "expiry_year": "2033",
                   "number": "************1111",
-                  "token": "AKvN4TqxI04SNFZ+oYRXaECtDA=="
+                  "token": "{{CARD_TOKEN}}"
                 },
                 "company_name": "Complete Concrete Pty Ltd",
                 "date_of_birth": "1976-08-26",
@@ -86709,7 +86878,7 @@
                         "expiry_month": "10",
                         "expiry_year": "2033",
                         "number": "************1111",
-                        "token": "AKvN4TqxI04SNFZ+oYRXaECtDA=="
+                        "token": "{{CARD_TOKEN}}"
                       },
                       "company_name": "Complete Concrete Pty Ltd",
                       "date_of_birth": "1976-08-26",
@@ -86859,7 +87028,7 @@
                   "expiry_month": "10",
                   "expiry_year": "2033",
                   "number": "************1111",
-                  "token": "AKvN4TqxI04SNFZ+oYRXaECtDA=="
+                  "token": "{{CARD_TOKEN}}"
                 },
                 "company_name": "Complete Concrete Pty Ltd",
                 "date_of_birth": "1976-08-26",
@@ -88914,7 +89083,7 @@
                           "expiry_month": "10",
                           "expiry_year": "2033",
                           "number": "************1111",
-                          "token": "AKvN4TqxI04SNFZ+oYRXaECtDA=="
+                          "token": "{{CARD_TOKEN}}"
                         },
                         "company_name": "Complete Concrete Pty Ltd",
                         "date_of_birth": "1976-08-26",
@@ -89152,7 +89321,7 @@
                   "expiry_month": "10",
                   "expiry_year": "2033",
                   "number": "************1111",
-                  "token": "AKvN4TqxI04SNFZ+oYRXaECtDA=="
+                  "token": "{{CARD_TOKEN}}"
                 },
                 "company_name": "Complete Concrete Pty Ltd",
                 "date_of_birth": "1976-08-26",
@@ -89890,7 +90059,7 @@
                         "expiry_month": "10",
                         "expiry_year": "2033",
                         "number": "************1111",
-                        "token": "AKvN4TqxI04SNFZ+oYRXaECtDA=="
+                        "token": "{{CARD_TOKEN}}"
                       },
                       "company_name": "Complete Concrete Pty Ltd",
                       "date_of_birth": "1976-08-26",
@@ -90043,7 +90212,7 @@
                           "expiry_month": "10",
                           "expiry_year": "2033",
                           "number": "************1111",
-                          "token": "AKvN4TqxI04SNFZ+oYRXaECtDA=="
+                          "token": "{{CARD_TOKEN}}"
                         },
                         "company_name": "Complete Concrete Pty Ltd",
                         "date_of_birth": "1976-08-26",
@@ -90307,7 +90476,7 @@
                   "expiry_month": "10",
                   "expiry_year": "2033",
                   "number": "************1111",
-                  "token": "AKvN4TqxI04SNFZ+oYRXaECtDA=="
+                  "token": "{{CARD_TOKEN}}"
                 },
                 "company_name": "Complete Concrete Pty Ltd",
                 "date_of_birth": "1976-08-26",
@@ -90443,7 +90612,7 @@
                   "expiry_month": "10",
                   "expiry_year": "2033",
                   "number": "************1111",
-                  "token": "AKvN4TqxI04SNFZ+oYRXaECtDA=="
+                  "token": "{{CARD_TOKEN}}"
                 },
                 "company_name": "Complete Concrete Pty Ltd",
                 "date_of_birth": "1976-08-26",
@@ -90832,7 +91001,7 @@
                               "expiry_month": "10",
                               "expiry_year": "2033",
                               "number": "************1111",
-                              "token": "AKvN4TqxI04SNFZ+oYRXaECtDA=="
+                              "token": "{{CARD_TOKEN}}"
                             },
                             "company_name": "Complete Concrete Pty Ltd",
                             "date_of_birth": "1976-08-26",
@@ -91048,7 +91217,7 @@
                       "expiry_month": "10",
                       "expiry_year": "2033",
                       "number": "************1111",
-                      "token": "AKvN4TqxI04SNFZ+oYRXaECtDA=="
+                      "token": "{{CARD_TOKEN}}"
                     },
                     "company_name": "Complete Concrete Pty Ltd",
                     "date_of_birth": "1976-08-26",
@@ -91279,7 +91448,7 @@
                           "expiry_month": "10",
                           "expiry_year": "2033",
                           "number": "************1111",
-                          "token": "AKvN4TqxI04SNFZ+oYRXaECtDA=="
+                          "token": "{{CARD_TOKEN}}"
                         },
                         "company_name": "Complete Concrete Pty Ltd",
                         "date_of_birth": "1976-08-26",
@@ -91496,7 +91665,7 @@
                   "expiry_month": "10",
                   "expiry_year": "2033",
                   "number": "************1111",
-                  "token": "AKvN4TqxI04SNFZ+oYRXaECtDA=="
+                  "token": "{{CARD_TOKEN}}"
                 },
                 "company_name": "Complete Concrete Pty Ltd",
                 "date_of_birth": "1976-08-26",
@@ -92212,7 +92381,7 @@
                         "expiry_month": "10",
                         "expiry_year": "2033",
                         "number": "************1111",
-                        "token": "AKvN4TqxI04SNFZ+oYRXaECtDA=="
+                        "token": "{{CARD_TOKEN}}"
                       },
                       "company_name": "Complete Concrete Pty Ltd",
                       "date_of_birth": "1976-08-26",
@@ -92405,7 +92574,7 @@
                   "expiry_month": "10",
                   "expiry_year": "2033",
                   "number": "************1111",
-                  "token": "AKvN4TqxI04SNFZ+oYRXaECtDA=="
+                  "token": "{{CARD_TOKEN}}"
                 },
                 "company_name": "Complete Concrete Pty Ltd",
                 "date_of_birth": "1976-08-26",
@@ -141513,7 +141682,7 @@
                     "value": {
                       "id": "wh_E6JwepZbKpppjYftl3JUEXPI-ocQiSHS",
                       "url": "https://www.airwallex.com",
-                      "secret": "whsec_RBS_GKogxv5PAdFUPABg94kjjLGRW50I",
+                      "secret": "{{WEBHOOK_SECRET}}",
                       "version": "2022-11-11",
                       "events": [
                         "account.active",
@@ -141605,7 +141774,7 @@
             "response_body": {
               "id": "wh_E6JwepZbKpppjYftl3JUEXPI-ocQiSHS",
               "url": "https://www.airwallex.com",
-              "secret": "whsec_RBS_GKogxv5PAdFUPABg94kjjLGRW50I",
+              "secret": "{{WEBHOOK_SECRET}}",
               "version": "2022-11-11",
               "events": [
                 "account.active",
@@ -141803,7 +141972,7 @@
                         {
                           "id": "wh_E6JwepZbKpppjYftl3JUEXPI-ocQiSHS",
                           "url": "https://www.airwallex.com",
-                          "secret": "whsec_RBS_GKogxv5PAdFUPABg94kjjLGRW50I",
+                          "secret": "{{WEBHOOK_SECRET}}",
                           "version": "2022-11-11",
                           "events": [
                             "account.active",
@@ -141881,7 +142050,7 @@
                 {
                   "id": "wh_E6JwepZbKpppjYftl3JUEXPI-ocQiSHS",
                   "url": "https://www.airwallex.com",
-                  "secret": "whsec_RBS_GKogxv5PAdFUPABg94kjjLGRW50I",
+                  "secret": "{{WEBHOOK_SECRET}}",
                   "version": "2022-11-11",
                   "events": [
                     "account.active",
@@ -141949,7 +142118,7 @@
                     "value": {
                       "id": "wh_E6JwepZbKpppjYftl3JUEXPI-ocQiSHS",
                       "url": "https://www.airwallex.com",
-                      "secret": "whsec_RBS_GKogxv5PAdFUPABg94kjjLGRW50I",
+                      "secret": "{{WEBHOOK_SECRET}}",
                       "version": "2022-11-11",
                       "events": [
                         "account.active",
@@ -142031,7 +142200,7 @@
             "response_body": {
               "id": "wh_E6JwepZbKpppjYftl3JUEXPI-ocQiSHS",
               "url": "https://www.airwallex.com",
-              "secret": "whsec_RBS_GKogxv5PAdFUPABg94kjjLGRW50I",
+              "secret": "{{WEBHOOK_SECRET}}",
               "version": "2022-11-11",
               "events": [
                 "account.active",
@@ -142121,7 +142290,7 @@
                     "value": {
                       "id": "wh_E6JwepZbKpppjYftl3JUEXPI-ocQiSHS",
                       "url": "https://www.airwallex.com",
-                      "secret": "whsec_RBS_GKogxv5PAdFUPABg94kjjLGRW50I",
+                      "secret": "{{WEBHOOK_SECRET}}",
                       "version": "2022-11-11",
                       "events": [
                         "account.active",
@@ -142206,7 +142375,7 @@
             "response_body": {
               "id": "wh_E6JwepZbKpppjYftl3JUEXPI-ocQiSHS",
               "url": "https://www.airwallex.com",
-              "secret": "whsec_RBS_GKogxv5PAdFUPABg94kjjLGRW50I",
+              "secret": "{{WEBHOOK_SECRET}}",
               "version": "2022-11-11",
               "events": [
                 "account.active",
@@ -146386,7 +146555,7 @@
           },
           "linked_payment_account_id": {
             "type": "string",
-            "description": "ID of the linked payment account to collect payment. You can find this ID in the Airwallex web app > Settings > Account details, within the Account Information section."
+            "description": "Unique identifier of the linked payment account used to collect the payment. You can find this ID in the Airwallex web app under Settings > Account details > Account Information."
           },
           "locale": {
             "type": "string",
@@ -147699,7 +147868,7 @@
           },
           "linked_payment_account_id": {
             "type": "string",
-            "description": "ID of the linked payment account to collect payment. You can find this ID in the Airwallex web app > Settings > Account details, within the Account Information section."
+            "description": "Unique identifier of the linked payment account used to collect the payment. You can find this ID in the Airwallex web app under Settings > Account details > Account Information."
           },
           "memo": {
             "type": "string",
@@ -149144,7 +149313,7 @@
           },
           "linked_payment_account_id": {
             "type": "string",
-            "description": "ID of the linked payment account to collect payment."
+            "description": "Unique identifier of the linked payment account used to collect the payment."
           },
           "metadata": {
             "type": "object",
@@ -149398,7 +149567,7 @@
           },
           "linked_payment_account_id": {
             "type": "string",
-            "description": "ID of the linked payment account to collect payment. You can find this ID in the Airwallex web app > Settings > Account details, within the Account Information section."
+            "description": "Unique identifier of the linked payment account used to collect the payment. You can find this ID in the Airwallex web app under Settings > Account details > Account Information."
           },
           "metadata": {
             "type": "object",
@@ -149694,7 +149863,7 @@
           },
           "linked_payment_account_id": {
             "type": "string",
-            "description": "ID of the linked payment account to collect payment. You can find this ID in the Airwallex web app > Settings > Account details, within the Account Information section."
+            "description": "Unique identifier of the linked payment account used to collect the payment. You can find this ID in the Airwallex web app under Settings > Account details > Account Information."
           },
           "metadata": {
             "type": "object",
@@ -157308,6 +157477,65 @@
             "$ref": "#/components/schemas/RiskControlOptions",
             "description": "Risk Control Options."
           },
+          "smart_retry": {
+            "type": "object",
+            "description": "The configuration and state of asynchronous retries. Present only after the initial authorization attempt fails and opens the dunning process. Omitted if the initial payment attempt succeeds.",
+            "required": [
+              "dunning"
+            ],
+            "properties": {
+              "dunning": {
+                "type": "object",
+                "description": "The configuration and state of asynchronous smart dunning retries for merchant-initiated transactions. Retries stop upon reaching a configured limit or receiving a non-retryable hard decline.",
+                "required": [
+                  "status",
+                  "max_attempts",
+                  "expires_at"
+                ],
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "description": "The operational status of the dunning process. Airwallex schedules and executes retries only while `status` is `ACTIVE`.",
+                    "enum": [
+                      "ACTIVE",
+                      "SUCCEEDED",
+                      "FAILED",
+                      "CANCELLED"
+                    ],
+                    "x-enumDescriptions": {
+                      "ACTIVE": "Dunning is active and schedules subsequent retry attempts.",
+                      "SUCCEEDED": "A retry attempt succeeded and recovered the payment. Airwallex does not attempt further retries.",
+                      "FAILED": "Dunning ended without recovering the payment. Airwallex does not attempt further retries. See `failure_code` for the reason.",
+                      "CANCELLED": "Canceling the `Payment Intent` canceled the dunning process. Airwallex does not attempt further retries."
+                    }
+                  },
+                  "failure_code": {
+                    "type": "string",
+                    "description": "The reason the dunning process ended. Present only when `status` is `FAILED`.",
+                    "enum": [
+                      "time_limit_reached",
+                      "count_limit_reached",
+                      "declined"
+                    ],
+                    "x-enumDescriptions": {
+                      "time_limit_reached": "Dunning ended because the next scheduled attempt exceeds the configured expiration time.",
+                      "count_limit_reached": "Dunning ended upon reaching the maximum number of retry attempts.",
+                      "declined": "Dunning terminated early due to a non-retryable hard decline."
+                    }
+                  },
+                  "max_attempts": {
+                    "type": "integer",
+                    "description": "The maximum total number of retry authorization attempts permitted, excluding the initial failed payment attempt."
+                  },
+                  "expires_at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "The time when the dunning retry period expires. ISO 8601 timestamp with timezone, for example `2024-06-14T23:30:00+00:00`."
+                  }
+                }
+              }
+            }
+          },
           "status": {
             "type": "string",
             "description": "Please note that this list of statuses is not exhaustive, you should be prepared to handle intent statuses beyond those explicitly mentioned.\n\n- **REQUIRES_PAYMENT_METHOD**: The Payment Intent is waiting for the [confirm](/docs/api/payments/payment_intents/confirm) request.\n  - This status is returned right after the Payment Intent is created or the previous Payment Attempt has failed or expired.\n- **REQUIRES_CUSTOMER_ACTION**: The Payment Intent is waiting for further customer action of authentication, e.g. 3DS verification and QR code scan. Please check the `next_action`.\n- **PENDING_REVIEW**: The Payment Intent was successfully authorized, but it is currently under review for risk compliance.\n- **REQUIRES_CAPTURE**: The Payment Intent is waiting for your [capture](/docs/api/payments/payment_intents/capture) to complete the payment.\n- **PENDING**: The Payment Intent is pending the final result from the provider. No further action is required.\n- **SUCCEEDED**: The Payment Intent has succeeded. The payment is complete.\n- **CANCELLED**: The Payment Intent has been canceled by your [request](/docs/api/payments/payment_intents/cancel). The payment is closed.\n"
@@ -158086,6 +158314,88 @@
           }
         }
       },
+      "AccountNameVerificationResult": {
+        "type": "object",
+        "properties": {
+          "first_name_match_result": {
+            "type": "string",
+            "description": "Indicates whether the provided first name matched the cardholder's first name on file with the issuer. Present only when `status` is `PERFORMED`.",
+            "enum": [
+              "MATCHED",
+              "PARTIAL_MATCHED",
+              "NOT_MATCHED",
+              "NOT_VERIFIED"
+            ],
+            "x-enumDescriptions": {
+              "MATCHED": "The first name matched the issuer's record.",
+              "PARTIAL_MATCHED": "The first name partially matched the issuer's record.",
+              "NOT_MATCHED": "The first name did not match the issuer's record.",
+              "NOT_VERIFIED": "The first name was not verified by the issuer or card scheme."
+            }
+          },
+          "last_name_match_result": {
+            "type": "string",
+            "description": "Indicates whether the provided last name matched the cardholder's last name on file with the issuer. Present only when `status` is `PERFORMED`.",
+            "enum": [
+              "MATCHED",
+              "PARTIAL_MATCHED",
+              "NOT_MATCHED",
+              "NOT_VERIFIED"
+            ],
+            "x-enumDescriptions": {
+              "MATCHED": "The last name matched the issuer's record.",
+              "PARTIAL_MATCHED": "The last name partially matched the issuer's record.",
+              "NOT_MATCHED": "The last name did not match the issuer's record.",
+              "NOT_VERIFIED": "The last name was not verified by the issuer or card scheme."
+            }
+          },
+          "middle_name_match_result": {
+            "type": "string",
+            "description": "Indicates whether the provided middle name matched the cardholder's middle name on file with the issuer. Present only when `status` is `PERFORMED` and a middle name was evaluated.",
+            "enum": [
+              "MATCHED",
+              "PARTIAL_MATCHED",
+              "NOT_MATCHED",
+              "NOT_VERIFIED"
+            ],
+            "x-enumDescriptions": {
+              "MATCHED": "The middle name matched the issuer's record.",
+              "PARTIAL_MATCHED": "The middle name partially matched the issuer's record.",
+              "NOT_MATCHED": "The middle name did not match the issuer's record.",
+              "NOT_VERIFIED": "The middle name was not verified by the issuer or card scheme."
+            }
+          },
+          "name_match_result": {
+            "type": "string",
+            "description": "Overall match result comparing the provided name against the cardholder name on file with the issuer. Present only when `status` is `PERFORMED`.",
+            "enum": [
+              "MATCHED",
+              "PARTIAL_MATCHED",
+              "NOT_MATCHED",
+              "NOT_VERIFIED"
+            ],
+            "x-enumDescriptions": {
+              "MATCHED": "The full name matched the issuer's record.",
+              "PARTIAL_MATCHED": "The full name partially matched the issuer's record.",
+              "NOT_MATCHED": "The full name did not match the issuer's record.",
+              "NOT_VERIFIED": "The cardholder name was not verified by the issuer or card scheme."
+            }
+          },
+          "status": {
+            "type": "string",
+            "description": "Indicates whether account name verification was performed for this payment attempt.",
+            "enum": [
+              "PERFORMED",
+              "NOT_PERFORMED"
+            ],
+            "x-enumDescriptions": {
+              "PERFORMED": "Account name verification was executed before authorization.",
+              "NOT_PERFORMED": "Account name verification was skipped or could not be completed."
+            }
+          }
+        },
+        "description": "Result of verifying the cardholder's account name against the card issuer's records."
+      },
       "DsData": {
         "type": "object",
         "properties": {
@@ -158199,6 +158509,10 @@
       "AuthenticationData": {
         "type": "object",
         "properties": {
+          "account_name_verification_result": {
+            "$ref": "#/components/schemas/AccountNameVerificationResult",
+            "description": "Account Name Verification (ANV) result for this payment attempt."
+          },
           "authentication_type": {
             "type": "string",
             "description": "The method used to authenticate this transaction. Possible values: passkey, 3ds, none."
@@ -158516,7 +158830,7 @@
           },
           "issuer_country_code": {
             "type": "string",
-            "description": "Country code of the card issuer."
+            "description": "Two-letter ISO 3166-1 alpha-2 country code of the country where the card was issued."
           },
           "issuer_name": {
             "type": "string",
@@ -158849,7 +159163,7 @@
           },
           "issuer_country_code": {
             "type": "string",
-            "description": "Country code of the card issuer."
+            "description": "Two-letter ISO 3166-1 alpha-2 country code of the country where the card was issued."
           },
           "issuer_name": {
             "type": "string",
@@ -158999,7 +159313,7 @@
           },
           "issuer_country_code": {
             "type": "string",
-            "description": "Country code of the card issuer."
+            "description": "Two-letter ISO 3166-1 alpha-2 country code of the country where the card was issued."
           },
           "issuer_name": {
             "type": "string",
@@ -160475,6 +160789,13 @@
             "type": "integer",
             "format": "int32",
             "description": "The granularity per billing cycle. Required when payment_schedule.period_unit is WEEK, MONTH, or YEAR. (e.g. charge_day_per_billing_cycle= 5, payment_schedule.period_unit  = MONTH, payment_schedule.period = 1 if collect payment on the 5th of each month)."
+          },
+          "billing_cycle_charge_month": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "maximum": 12,
+            "description": "The month of the year to collect payment for an annual billing cycle, from `1` for January through `12` for December. Optional. Applies when `payment_schedule.period_unit` is `YEAR` and `merchant_trigger_reason` is `scheduled` or `installments`. For example, set `billing_cycle_charge_month` to `11` and `billing_cycle_charge_day` to `30` to collect payment on November 30 each year."
           },
           "end_date": {
             "type": "string",
@@ -162870,6 +163191,65 @@
             "$ref": "#/components/schemas/RiskControlOptions",
             "description": "Risk Control Options."
           },
+          "smart_retry": {
+            "type": "object",
+            "description": "The configuration and state of asynchronous retries. Present only after the initial authorization attempt fails and opens the dunning process. Omitted if the initial payment attempt succeeds.",
+            "required": [
+              "dunning"
+            ],
+            "properties": {
+              "dunning": {
+                "type": "object",
+                "description": "The configuration and state of asynchronous smart dunning retries for merchant-initiated transactions. Retries stop upon reaching a configured limit or receiving a non-retryable hard decline.",
+                "required": [
+                  "status",
+                  "max_attempts",
+                  "expires_at"
+                ],
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "description": "The operational status of the dunning process. Airwallex schedules and executes retries only while `status` is `ACTIVE`.",
+                    "enum": [
+                      "ACTIVE",
+                      "SUCCEEDED",
+                      "FAILED",
+                      "CANCELLED"
+                    ],
+                    "x-enumDescriptions": {
+                      "ACTIVE": "Dunning is active and schedules subsequent retry attempts.",
+                      "SUCCEEDED": "A retry attempt succeeded and recovered the payment. Airwallex does not attempt further retries.",
+                      "FAILED": "Dunning ended without recovering the payment. Airwallex does not attempt further retries. See `failure_code` for the reason.",
+                      "CANCELLED": "Canceling the `Payment Intent` canceled the dunning process. Airwallex does not attempt further retries."
+                    }
+                  },
+                  "failure_code": {
+                    "type": "string",
+                    "description": "The reason the dunning process ended. Present only when `status` is `FAILED`.",
+                    "enum": [
+                      "time_limit_reached",
+                      "count_limit_reached",
+                      "declined"
+                    ],
+                    "x-enumDescriptions": {
+                      "time_limit_reached": "Dunning ended because the next scheduled attempt exceeds the configured expiration time.",
+                      "count_limit_reached": "Dunning ended upon reaching the maximum number of retry attempts.",
+                      "declined": "Dunning terminated early due to a non-retryable hard decline."
+                    }
+                  },
+                  "max_attempts": {
+                    "type": "integer",
+                    "description": "The maximum total number of retry authorization attempts permitted, excluding the initial failed payment attempt."
+                  },
+                  "expires_at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "The time when the dunning retry period expires. ISO 8601 timestamp with timezone, for example `2024-06-14T23:30:00+00:00`."
+                  }
+                }
+              }
+            }
+          },
           "status": {
             "type": "string",
             "description": "Please note that this list of statuses is not exhaustive, you should be prepared to handle intent statuses beyond those explicitly mentioned.\n\n- **REQUIRES_PAYMENT_METHOD**: The Payment Intent is waiting for the [confirm](/docs/api/payments/payment_intents/confirm) request.\n  - This status is returned right after the Payment Intent is created or the previous Payment Attempt has failed or expired.\n- **REQUIRES_CUSTOMER_ACTION**: The Payment Intent is waiting for further customer action of authentication, e.g. 3DS verification and QR code scan. Please check the `next_action`.\n- **PENDING_REVIEW**: The Payment Intent was successfully authorized, but it is currently under review for risk compliance.\n- **REQUIRES_CAPTURE**: The Payment Intent is waiting for your [capture](/docs/api/payments/payment_intents/capture) to complete the payment.\n- **PENDING**: The Payment Intent is pending the final result from the provider. No further action is required.\n- **SUCCEEDED**: The Payment Intent has succeeded. The payment is complete.\n- **CANCELLED**: The Payment Intent has been canceled by your [request](/docs/api/payments/payment_intents/cancel). The payment is closed.\n"
@@ -163113,7 +163493,7 @@
           },
           "issuer_country_code": {
             "type": "string",
-            "description": "Issuer country code."
+            "description": "Two-letter ISO 3166-1 alpha-2 country code of the country where the card was issued."
           },
           "issuer_name": {
             "type": "string",
@@ -163561,7 +163941,7 @@
           },
           "issuer_country_code": {
             "type": "string",
-            "description": "Country code of the card issuer."
+            "description": "Two-letter ISO 3166-1 alpha-2 country code of the country where the card was issued."
           },
           "issuer_name": {
             "type": "string",
@@ -177921,6 +178301,14 @@
         "Issuing > Transaction Disputes",
         "Issuing > Transactions",
         "Issuing > Card Profiles"
+      ]
+    },
+    {
+      "name": "Organization",
+      "tags": [
+        "Organization > Users",
+        "Organization > User Field Values",
+        "Organization > Businesses"
       ]
     },
     {
